@@ -1138,6 +1138,606 @@ const MORE2=[
 ];
 SCENES.push(...MORE2);
 
+/* ---------- 50 more scenes (total 100), built with a scene factory ---------- */
+function mk(d){const L=(a,b,p)=>a+(b-a)*p;
+ const at=p=>{const f=d.from||[0,0],t=d.to||[0,0];return `translate(${L(f[0],t[0],p).toFixed(1)} ${L(f[1],t[1],p).toFixed(1)}) rotate(${L(f[3]||0,t[3]||0,p).toFixed(1)}) scale(${L(f[2]??1,t[2]??1,p).toFixed(3)})`};
+ const H=()=>d.fly?heroFly(...d.fly):heroStand(...(d.hero||[236,128,.46]));
+ const wp=d.wp||[96,50],W=(w,c)=>word(wp[0],wp[1],w,w.length>10?22:w.length>7?26:30,-8,c);
+ const V=d.v,VS=d.vs||d.v;
+ return {key:d.key,name:d.name,peril:d.peril,win:d.win,lose:d.lose,soft:d.soft,au:{amb:d.au[0],ev:d.au[1],win:d.au[2],lose:d.au[3],soft:d.au[4]},
+  art(o,soft){let s=d.bg(o,soft);
+   if(!o){const th=`<g id="mv" transform="${at(0)}">${d.t||''}</g>`,vv=`<g class="wob">${V('scared')}</g>`;s+=(d.behind?th+vv:vv+th)+(d.fg||'')}
+   else if(o==='win')s+=(d.tw??'')+VS('happy')+(d.fg||'')+H()+heart(...(d.hp||[150,70]))+W(d.ww);
+   else if(soft)s+=(d.ts??d.tw??'')+(d.vsoft||VS)(d.sm||'grumpy')+(d.fg||'')+H()+(d.mark||'')+W(d.sw);
+   else s+=(d.keepV?V(d.keepV):'')+(d.tl??`<g transform="${at(1)}">${d.t||''}</g>`)+(d.vl||'')+(d.fgl??d.fg??'')+W(d.lw,'#e0e0ea');
+   return s},
+  move(p,g){g('mv').setAttribute('transform',at(p));d.dyn&&d.dyn(p,g)}}}
+const stars=`<g class="tw">${[[20,20],[60,50],[110,16],[160,40],[210,22],[250,62],[300,18],[230,86],[90,84]].map(([a,b],i)=>`<circle cx="${a}" cy="${b}" r="${i%3?1.3:2}" fill="#fff"/>`).join('')}</g>`;
+const B={
+ day:(g='#7cc966')=>bg('#9fd8ff','#e6f7ff')+cloud(60,30,.8)+cloud(230,46,.6)+`<rect y="168" width="320" height="32" fill="${g}"/><path d="M0 168h320" stroke="#111" stroke-width="2" opacity=".4"/>`,
+ night:(g='#24402a')=>bg('#120a30','#2e2266')+stars+`<circle cx="276" cy="30" r="14" fill="#fff3c4"/><rect y="168" width="320" height="32" fill="${g}"/>`,
+ room:(a='#fdebcf',b='#f6d6a4',f='#c58b55')=>bg(a,b)+`<rect y="168" width="320" height="32" fill="${f}"/><rect y="163" width="320" height="6" fill="#fff" stroke="#111" stroke-width="1.5"/>`,
+ sea:()=>bg('#8fd3ff','#e6f7ff')+cloud(80,30,.7)+`<rect y="120" width="320" height="80" fill="#2f8fd6"/>`,
+ under:()=>bg('#1786c2','#06324f')+`<g fill="#fff" opacity=".07"><path d="M50 0h24l-50 200H0z"/><path d="M220 0h20l10 200h-24z"/></g><path d="M0 178q40-8 80 0t80 0 80 0 80 0V200H0z" fill="#e8d08a"/>`,
+ snow:()=>bg('#bfe3ff','#f2fbff')+`<path d="M20 160l16-40 16 40zM270 160l18-46 18 46z" fill="#2e8b57" ${st(1.5)}/><rect y="160" width="320" height="40" fill="#fff"/>`,
+ space:()=>bg('#05030f','#1a1040')+stars
+};
+const waves=(y,c='#2a72c4')=>`<g class="wave"><path d="M0 ${y}q20-6 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V200H0z" fill="${c}" opacity=".85"/><path d="M0 ${y}q20-6 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0" stroke="#d6efff" stroke-width="2" fill="none"/></g>`;
+const kidP=(x,y,s,m,o={})=>person(x,y,s,m,Object.assign({shirt:'#ffd23f',hair:'#5a3a1a'},o));
+const zom=(x,m='grumpy')=>person(x,150,.9,m,{skin:'#9ccc65',shirt:'#6d5a8a',pants:'#444',hair:'#3a3a3a',extra:'<path d="M8-15h20M-6-13h24" stroke="#9ccc65" stroke-width="5" stroke-linecap="round"/><path d="M-6-8l4 6 4-6" stroke="#4a3a5a" stroke-width="1.5" fill="none"/>'});
+const skel=(x,y,s=1,m='happy')=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-4 0v16M4 0v16M-9-16l-10 10M9-16l10 10" stroke="#f4f4f4" stroke-width="4" stroke-linecap="round"/><path d="M0-22v22M-8-16h16M-7-10h14M-6-4h12" stroke="#f4f4f4" stroke-width="3.5" stroke-linecap="round"/><circle cy="-32" r="11" fill="#f4f4f4" ${K}/><circle cx="-4" cy="-33" r="3.4" fill="#111"/><circle cx="4" cy="-33" r="3.4" fill="#111"/><path d="M-4-25h8M-2-27v4M2-27v4" stroke="#111" stroke-width="1.3"/></g>`;
+const spider=`<g><path d="M0-80V-12" stroke="#ddd" stroke-width="1.2"/>${[-1,1].map(k=>`<path d="M${k*6}-6l${k*16}-10l${k*6}-10M${k*7}-2l${k*20}-2l${k*6}-10M${k*7}2l${k*18}8l${k*4}10M${k*5}6l${k*12}14l${k*2}8" stroke="#111" stroke-width="2.5" fill="none"/>`).join('')}<ellipse rx="10" ry="12" fill="#222" ${st(1.5)}/><circle cy="-12" r="7" fill="#222" ${st(1.5)}/>${[-3,3,-6,6].map((x,i)=>`<circle cx="${x}" cy="${i<2?-13:-10}" r="1.6" fill="#ff2a2a"/>`).join('')}</g>`;
+const fly=(x,y,m)=>`<g transform="translate(${x} ${y})"><ellipse cx="-8" cy="-10" rx="8" ry="5" fill="#e4f6ff" opacity=".85" ${st(1.2)}/><ellipse cx="8" cy="-10" rx="8" ry="5" fill="#e4f6ff" opacity=".85" ${st(1.2)}/><ellipse rx="9" ry="8" fill="#3a3a4a" ${K}/>${eyes(4,-2,m,3.6)}</g>`;
+const shark=`<g><path d="M-60 6q30-22 80-14l12-20 6 22q16 4 22 12q-6 8-22 10q-50 8-98-10z" fill="#7d8fa3" ${K}/><path d="M48 10l-10 4 10 2" stroke="#fff" stroke-width="2" fill="none"/><circle cx="40" cy="0" r="2.5" fill="#111"/><path d="M-60 6l-14-14v28z" fill="#7d8fa3" ${K}/></g>`;
+const chickenBig=`<g><path d="M-10 50v24M14 50v24" stroke="#ff9a1f" stroke-width="7"/><path d="M-20 74h20M4 74h20" stroke="#ff9a1f" stroke-width="5"/><ellipse cy="20" rx="44" ry="38" fill="#fff" ${K}/><path d="M-40 6q-20-10-20 14q10 10 22 2z" fill="#fff" ${K}/><circle cx="26" cy="-24" r="20" fill="#fff" ${K}/><path d="M18-44q4-12 10-2q4-10 10 2" fill="#ef2b2d" ${st(1.5)}/><path d="M44-24l16 4-16 6z" fill="#ffc22e" ${st(1.5)}/><path d="M40-12q4 10-4 12q-6-4 0-12z" fill="#ef2b2d"/><circle cx="32" cy="-28" r="5" fill="#fff" ${st(1.5)}/><circle cx="33" cy="-27" r="2.6" fill="#111"/><path d="M26-36l12 4" stroke="#111" stroke-width="2.5"/></g>`;
+const toilet=`<rect x="130" y="70" width="60" height="44" rx="6" fill="#fff" ${K}/><path d="M118 118h84q0 34-30 40v10h-24v-10q-30-6-30-40z" fill="#fff" ${K}/><ellipse cx="160" cy="118" rx="42" ry="9" fill="#e8f4ff" ${K}/><ellipse cx="160" cy="119" rx="30" ry="5" fill="#7fb8e6"/>`;
+const cart=(inner='')=>`<g><path d="M-30-30h56l-6 30h-44z" fill="none" stroke="#9aa3ad" stroke-width="4"/><path d="M-26-22h48M-24-12h44M-14-30v30M0-30v30M12-30v30" stroke="#9aa3ad" stroke-width="2"/>${inner}<path d="M-30-30l-10-8" stroke="#9aa3ad" stroke-width="4"/><path d="M-24 0v6M18 0v6" stroke="#9aa3ad" stroke-width="3"/><g class="spin"><circle cx="-24" cy="8" r="4" fill="#333"/></g><g class="spin"><circle cx="18" cy="8" r="4" fill="#333"/></g></g>`;
+const flytrap=`<g><path d="M-14-6q-16-14 -4-28q16 4 18 22zM-14 6q-16 14-4 28q16-4 18-22z" fill="#5cc85c" ${K}/><path d="M-18-30l-6-6M-10-34l-2-8M-4-30l4-6M-18 30l-6 6M-10 34l-2 8M-4 30l4 6" stroke="#ff4d6d" stroke-width="2"/><path d="M-12-4q8 4 0 8" fill="#ff4d6d"/></g>`;
+const explorer=(m)=>person(0,0,.85,m,{shirt:'#c9a46a',pants:'#7a5a3a',extra:`<path d="M-15-38h30M-10-38q0-12 10-12t10 12" fill="#d9b880" ${st(1.5)}/>`});
+const trex=`<g><path d="M-60-20q-40 10-60 40" stroke="#4caf50" stroke-width="14" fill="none" stroke-linecap="round"/><ellipse cx="-30" cy="-20" rx="44" ry="28" fill="#4caf50" ${K}/><path d="M-30 4v26M-10 2v28" stroke="#4caf50" stroke-width="12"/><path d="M0-40q14-30 46-26q20 2 20 16v10h-34l2 10-20 2z" fill="#4caf50" ${K}/><path d="M34-34h28M38-34l3 5M46-34l3 5M54-34l3 5" stroke="#fff" stroke-width="2"/><circle cx="34" cy="-52" r="4" fill="#fff" ${st(1.5)}/><circle cx="35" cy="-52" r="2" fill="#111"/><path d="M8-14l12 6M8-6l10 6" stroke="#4caf50" stroke-width="5" stroke-linecap="round"/></g>`;
+const jeep=(m)=>`<g><rect x="200" y="132" width="86" height="28" rx="6" fill="#e8c46a" ${K}/><path d="M220 132v-14h36v14" fill="none" stroke="#111" stroke-width="3"/>${kidP(240,130,.55,m,{shirt:'#3d8bfd',noLegs:1})}<g class="spin"><circle cx="220" cy="162" r="11" fill="#333" ${K}/></g><g class="spin"><circle cx="268" cy="162" r="11" fill="#333" ${K}/></g></g>`;
+const gnome=(x,m)=>`<g transform="translate(${x} 168)"><path d="M-10 0l2-22h16l2 22z" fill="#3d8bfd" ${st(1.8)}/><circle cy="-26" r="7" fill="#f1c27d" ${st(1.5)}/><path d="M-8-28q0 18 8 16q8 2 8-16" fill="#fff" ${st(1.2)}/><path d="M-9-30l9-22 9 22z" fill="#ef2b2d" ${st(1.8)}/><g transform="translate(0 -28)">${eyes(3,0,m,2)}</g></g>`;
+const mower=`<g><rect x="-34" y="-22" width="68" height="26" rx="8" fill="#ef2b2d" ${K}/><rect x="-16" y="-34" width="32" height="14" rx="4" fill="#c0392b" ${K}/><rect x="-10" y="-30" width="20" height="6" rx="2" fill="#222"/><circle cx="-4" cy="-27" r="2" fill="#ffd23f"/><circle cx="4" cy="-27" r="2" fill="#ffd23f"/><g class="spin"><path d="M28 2l14-2-14-2z M28 2l2 12-2-12z" fill="#ccc" ${st(1)}/></g><circle cx="-22" cy="6" r="7" fill="#333" ${K}/><circle cx="22" cy="6" r="7" fill="#333" ${K}/></g>`;
+const teeth=`<g><path d="M-16 0q0-12 16-12t16 12z" fill="#ff8fa8" ${st(1.8)}/><path d="M-13 0v-5M-8 0v-7M-3 0v-8M3 0v-8M8 0v-7M13 0v-5" stroke="#fff" stroke-width="4"/><path d="M-16 4q0 12 16 12t16-12z" fill="#ff8fa8" ${st(1.8)}/><path d="M-13 4v5M-8 4v7M-3 4v8M3 4v8M8 4v7M13 4v5" stroke="#fff" stroke-width="4"/></g>`;
+const santa=(m,sooty)=>person(0,0,1,m,{shirt:'#d32f2f',pants:'#d32f2f',skin:sooty?'#666':'#f1c27d',extra:`<path d="M-11-36q0-12 11-12t16 10l6 4" fill="#d32f2f" ${st(1.5)}/><circle cx="22" cy="-34" r="4" fill="#fff"/><path d="M-12-28q12 24 24 0" fill="${sooty?'#888':'#fff'}" ${st(1.2)}/>`});
+const reindeer=(x,y,s,m)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-18 8v16M18 8v16" stroke="#8b5a2b" stroke-width="6"/><ellipse rx="26" ry="14" fill="#a0652d" ${K}/><circle cx="26" cy="-14" r="11" fill="#a0652d" ${K}/><path d="M22-24l-6-14-6 4M22-24l-2-12M30-24l4-14 6 4M30-24l2-12" stroke="#6b4226" stroke-width="3" fill="none"/><circle cx="36" cy="-12" r="4" fill="#ff2a2a" ${st(1.2)}/><g transform="translate(25 -16)">${eyes(3.5,0,m,2.6)}</g></g>`;
+const gingy=(m,leg=1)=>`<g><path d="M-14-6h28M-6 10l-6 14${leg?'M6 10l6 14':''}" stroke="#c4762f" stroke-width="8" stroke-linecap="round"/><ellipse rx="10" ry="14" fill="#c4762f" ${st(1.8)}/><circle cy="-18" r="9" fill="#c4762f" ${st(1.8)}/><path d="M-12-6h4M8-6h4" stroke="#fff" stroke-width="2"/><circle cy="-2" r="1.6" fill="#fff"/><circle cy="4" r="1.6" fill="#fff"/><g transform="translate(0 -19)">${eyes(3,0,m,2.2)}</g></g>`;
+const knight=(m)=>person(0,0,.9,m,{shirt:'#9aa3ad',pants:'#7d8894',skin:'#9aa3ad',extra:`<rect x="-12" y="-44" width="24" height="24" rx="6" fill="#b5bec9" ${st(1.8)}/><path d="M-10-32h20" stroke="#111" stroke-width="3"/><path d="M0-44q2-14 12-14" stroke="#ef2b2d" stroke-width="5" fill="none"/>`});
+const teddy=(m,flat)=>`<g transform="scale(${flat?'1.5 .35':'1'})"><circle cx="-9" cy="-20" r="5" fill="#a0652d" ${st(1.5)}/><circle cx="9" cy="-20" r="5" fill="#a0652d" ${st(1.5)}/><ellipse cy="6" rx="12" ry="13" fill="#a0652d" ${K}/><circle cy="-12" r="11" fill="#a0652d" ${K}/><ellipse cy="-8" rx="5" ry="4" fill="#e8c090"/><g transform="translate(0 -14)">${eyes(4,0,m,2.4)}</g></g>`;
+const gummy=(m,c='#ff4d6d')=>`<g><circle cx="-6" cy="-14" r="4" fill="${c}" ${st(1.5)}/><circle cx="6" cy="-14" r="4" fill="${c}" ${st(1.5)}/><ellipse cy="2" rx="10" ry="12" fill="${c}" opacity=".9" ${st(1.8)}/><circle cy="-8" r="8" fill="${c}" ${st(1.8)}/><g transform="translate(0 -9)">${eyes(3,0,m,2.2)}</g></g>`;
+const bear=`<g><ellipse rx="40" ry="24" fill="#5a3a1a" ${K}/><path d="M-26 18v16M-8 20v14M10 20v14M28 18v16" stroke="#5a3a1a" stroke-width="10"/><circle cx="40" cy="-14" r="18" fill="#5a3a1a" ${K}/><circle cx="32" cy="-30" r="6" fill="#5a3a1a" ${K}/><circle cx="48" cy="-30" r="6" fill="#5a3a1a" ${K}/><ellipse cx="54" cy="-8" rx="8" ry="6" fill="#8b5a2b" ${st(1.5)}/><circle cx="60" cy="-10" r="2.5" fill="#111"/><circle cx="44" cy="-18" r="2.2" fill="#111"/><g class="tw"><path d="M64-18q6-2 8 2M66-12q6 0 8 4" stroke="#fff" stroke-width="1.5" fill="none"/></g></g>`;
+const hippo=(open)=>`<g transform="translate(90 140)"><ellipse rx="56" ry="30" fill="#9a8fb0" ${K}/><path d="M40-20q34-6 44 14v10h-40z" fill="#9a8fb0" ${K}/><g transform="rotate(${open?-40:0} 44 -12)"><path d="M40-12q30-26 48-6v6h-46z" fill="#b5a9cc" ${K}/><circle cx="58" cy="-24" r="4" fill="#fff" ${st(1.5)}/><circle cx="59" cy="-24" r="2" fill="#111"/>${open?'<path d="M60-6v6M72-6v6" stroke="#fff" stroke-width="4"/>':''}</g>${open?'<path d="M44 -4h40v6H44z" fill="#ff8fa8"/>':''}</g>`;
+const moth=`<g><path d="M0 0q-30-30-44-4q10 24 44 8zM0 0q30-30 44-4q-10 24-44 8z" fill="#b8a88a" ${K}/><circle cx="-24" cy="-8" r="5" fill="#8a7a5a"/><circle cx="24" cy="-8" r="5" fill="#8a7a5a"/><ellipse rx="5" ry="14" fill="#6b5a3a" ${st(1.5)}/><path d="M-2-12q-6-10-12-12M2-12q6-10 12-12" stroke="#111" stroke-width="1.5" fill="none"/><circle cx="-3" cy="-10" r="2" fill="#ff2a2a"/><circle cx="3" cy="-10" r="2" fill="#ff2a2a"/></g>`;
+const pigeon=`<g><ellipse rx="14" ry="9" fill="#9aa3ad" ${K}/><path d="M-4-4q-16-18-28-8q12 10 28 10zM4-4q10-20 22-12q-10 10-22 12z" fill="#b5bec9" ${st(1.5)}/><circle cx="14" cy="-6" r="6" fill="#7d8894" ${st(1.5)}/><path d="M19-6l6 2-6 2z" fill="#ffc22e"/><circle cx="15" cy="-7" r="1.6" fill="#ff8a00"/></g>`;
+const stormCloud=`<g><circle cx="-24" cy="0" r="18" fill="#5a6070"/><circle cx="0" cy="-8" r="24" fill="#4a5060"/><circle cx="26" cy="0" r="18" fill="#5a6070"/><rect x="-40" y="0" width="82" height="14" rx="7" fill="#4a5060"/><g class="tw"><path d="M4 12l-8 18h8l-6 16 16-22h-8l6-12z" fill="#fff36a" ${st(1)}/></g></g>`;
+const jelly=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-12 0q0-16 12-16t12 16z" fill="#ff9ad5" opacity=".85" ${st(1.5)}/><path d="M-8 0q-2 10 2 16M0 0q2 10-2 18M8 0q-2 10 2 14" stroke="#ff9ad5" stroke-width="2" fill="none"/></g>`;
+const snail=(m)=>`<g><path d="M-26 8q0-8 10-8h40q8 0 10-14" stroke="#c9a3d9" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M30-14l-2-10M36-12l4-10" stroke="#111" stroke-width="1.5"/><circle cx="28" cy="-25" r="2.5" fill="#111"/><circle cx="40" cy="-23" r="2.5" fill="#111"/><circle cx="-6" cy="-10" r="16" fill="#e8a33a" ${K}/><path d="M-6-10m-10 0a10 10 0 1 0 10-10a6 6 0 1 1-6 6" stroke="#a86a1a" stroke-width="2" fill="none"/>${m==='scared'?'<path d="M44-20q-3 4 0 6" stroke="#8fd8ff" stroke-width="2"/>':''}</g>`;
+const worm=(m,cut)=>`<g><path d="M0-10v10" stroke="#888" stroke-width="2"/><path d="M0 0q-6 6 0 12" stroke="#888" stroke-width="2" fill="none"/><path d="M-2 4q-14 4-10 14q4 10 14 6${cut?'':'q10-4 6-14'}" stroke="#ff8fa8" stroke-width="7" fill="none" stroke-linecap="round"/><g transform="translate(-8 4)">${eyes(2.5,0,m,1.8)}</g></g>`;
+const bigFish=(open)=>`<g transform="translate(150 150)"><path d="M-50 0q30-34 80-20l20-14v54l-20-14q-50 14-80-6z" fill="#ff8a00" ${K}/><path d="M-50 0l${open?'22 -16':'20 -4'}M-50 0l${open?'22 16':'20 4'}" stroke="#111" stroke-width="3"/>${open?'<path d="M-50 0l22-16v32z" fill="#3a1a10"/>':''}<circle cx="-24" cy="-10" r="6" fill="#fff" ${st(1.5)}/><circle cx="-25" cy="-10" r="3" fill="#111"/></g>`;
+const raccoon=`<g><path d="M-28 4q-20 0-22-16" stroke="#777" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M-46-6l4 4M-40-10l4 4M-34-12l3 5" stroke="#222" stroke-width="3"/><ellipse rx="26" ry="14" fill="#8a8f99" ${K}/><circle cx="26" cy="-10" r="13" fill="#8a8f99" ${K}/><path d="M16-14h20v8h-20z" fill="#222"/><circle cx="21" cy="-10" r="2.5" fill="#fff"/><circle cx="31" cy="-10" r="2.5" fill="#fff"/><path d="M18-22l2-6 4 4M30-22l2-6 4 4" fill="#8a8f99" ${st(1.5)}/><circle cx="38" cy="-6" r="2.5" fill="#111"/><path d="M-14 12v8M14 12v8" stroke="#8a8f99" stroke-width="6"/></g>`;
+const potGold=(full=1)=>`<g transform="translate(250 160)"><path d="M-22-14h44q4 24-22 24t-22-24z" fill="#222" ${K}/>${full?'<circle cx="-10" cy="-16" r="6" fill="#ffd23f" stroke="#b07a00" stroke-width="1.5"/><circle cx="2" cy="-18" r="6" fill="#ffd23f" stroke="#b07a00" stroke-width="1.5"/><circle cx="12" cy="-15" r="6" fill="#ffd23f" stroke="#b07a00" stroke-width="1.5"/>':''}</g>`;
+const lep=(m)=>person(200,150,.7,m,{shirt:'#2bb673',pants:'#1b7a4a',hair:'#d9822b',extra:`<rect x="-10" y="-52" width="20" height="12" fill="#1b7a4a" ${st(1.5)}/><rect x="-14" y="-41" width="28" height="4" fill="#1b7a4a" ${st(1.5)}/><path d="M-10-26q10 10 20 0" fill="#d9822b"/>`});
+const mermaid=(m)=>`<g><path d="M-4 0q-6 20 4 34l-12 8h28l-10-8q8-14 2-34z" fill="#2bb6a3" ${K}/><rect x="-10" y="-20" width="20" height="22" rx="6" fill="#f1c27d" ${K}/><path d="M-8-18h16" stroke="#b05fd6" stroke-width="5"/><circle cy="-30" r="10" fill="#f1c27d" ${K}/><path d="M-10-32q0-14 10-14t12 12q2 18-4 26q-2-14-8-16q-6 4-10-8z" fill="#ef2b2d" ${st(1.5)}/><g transform="translate(0 -30)">${eyes(3.5,0,m,2.6)}</g></g>`;
+const boarder=(m)=>`<g>${person(0,-6,.8,m,{shirt:'#ff6a00',hair:'#222',extra:'<rect x="-10" y="-38" width="20" height="6" rx="3" fill="#7fd0ff" stroke="#111" stroke-width="1.5"/>'})}<rect x="-22" y="8" width="44" height="6" rx="3" fill="#3d5afe" ${st(1.5)}/></g>`;
+
+const MORE3=[
+mk({key:'zombie',name:'Zombie neighbors',peril:'Zombies are shuffling down the street toward a kid on his front porch!',
+ win:'{hero} blasts the zombies with a super-loud alarm clock. They shuffle home to take a nap.',
+ lose:'Too late... the zombies got him. Now he’s a zombie too, and he STILL has to go to school.',
+ soft:'{hero} saved the kid just in time, but a zombie took a bite out of his cape.',
+ au:['crowd',[['groan',.5]],['tada'],['groan'],['chomp']],
+ bg:()=>B.night('#2a3a2a')+`<rect x="226" y="96" width="94" height="72" fill="#5a4a7a" ${K}/><path d="M218 98l55-40 55 40z" fill="#3a2a5a" ${K}/><rect x="292" y="112" width="18" height="18" fill="#ffe680" ${st(1.5)}/>`,
+ v:m=>kidP(262,150,.85,m),t:zom(10)+zom(-30),to:[190,0],tw:zom(40,'scared')+zom(4,'scared'),hero:[190,128,.46],ww:'GO HOME!',sw:'CHOMP!',
+ tl:zom(180)+zom(214),vl:kidP(262,150,.85,'happy',{skin:'#9ccc65'}),lw:'BRAAAINS!'}),
+
+mk({key:'vampire',keepV:'lose',name:'Vampire at Grandma’s bedside',peril:'A vampire is sneaking toward Grandma while she sleeps!',
+ win:'{hero} throws open the curtains. Sunlight! The vampire turns into a bat and flaps away squeaking.',
+ lose:'Too late... the vampire bit Grandma. Now she sleeps upside down and hisses at garlic bread.',
+ soft:'{hero} chased the vampire off just in time, but got bitten on the ankle. Now he wants tomato juice.',
+ au:['spooky',[['creak',.3],['snore',.3]],['hiss','tada'],['cackle'],['hiss']],
+ bg:()=>bg('#1a1238','#3a2a66')+`<rect y="168" width="320" height="32" fill="#4a3a5a"/><rect x="30" y="30" width="60" height="60" fill="#22205a" ${K}/><circle cx="60" cy="54" r="12" fill="#fff3c4"/><path d="M60 30v60M30 60h60" stroke="#111" stroke-width="2"/>`,
+ v:m=>`<rect x="170" y="130" width="130" height="30" rx="4" fill="#7b5ea8" ${K}/><rect x="170" y="110" width="14" height="58" fill="#5a3a1a" ${K}/><rect x="286" y="118" width="14" height="50" fill="#5a3a1a" ${K}/><ellipse cx="200" cy="126" rx="16" ry="8" fill="#fff" ${st(1.5)}/><circle cx="202" cy="118" r="11" fill="${m==='lose'?'#d8e0e8':'#f1c27d'}" ${K}/><path d="M192 112q10-12 20 0" fill="#ddd" ${st(1.5)}/>${m==='scared'?'<path d="M197 119h4M204 119h4" stroke="#111" stroke-width="1.8"/><g class="tw"><text x="216" y="104" font-family="Bangers,Impact,sans-serif" font-size="14" fill="#ccc">Zzz</text></g>':`<g transform="translate(202 119)">${eyes(4,0,m,2.4)}</g>`}<path d="M214 136h80" stroke="#5a3a8a" stroke-width="3"/>`,
+ t:person(0,150,.9,'grumpy',{skin:'#e8e8f0',shirt:'#111',pants:'#111',hair:'#111',extra:'<path d="M-14-20q-10 30-4 36h36q6-6-4-36z" fill="#8b0000" opacity=".9" stroke="#111" stroke-width="1.5"/><path d="M-2-24l1 3 1-3M3-24l1 3 1-3" stroke="#fff" stroke-width="1.5"/>'}),from:[30,0],to:[150,0],
+ tw:`<g class="bob"><path d="M70 50q10-10 20 0q10-10 20 0q-10 4-20 2q-10 2-20-2z" fill="#222"/></g><path d="M30 30l60 60" stroke="#fff6a0" stroke-width="30" opacity=".35"/>`,hero:[120,128,.46],ww:'SUNLIGHT!',sw:'OUCH!',
+ tl:`<g class="bob"><path d="M100 60q10-10 20 0q10-10 20 0q-10 4-20 2q-10 2-20-2z" fill="#222"/></g>`,vl:`<path d="M198 126l1 3 1-3M204 126l1 3 1-3" stroke="#fff" stroke-width="1.6"/>`,lw:'NOM!',hp:[230,90]}),
+
+mk({key:'mummy',name:'Mummy loose in the museum',peril:'A mummy climbed out of its tomb and is shuffling toward the sleeping night guard!',
+ win:'{hero} grabs a loose bandage and spins the mummy like a top until it unravels. Just a pile of bandages!',
+ lose:'Too late... the mummy wrapped up the guard. Now HE’S a mummy too and can’t scratch his nose.',
+ soft:'{hero} stopped the mummy just in time, but got tangled up in bandages himself.',
+ au:['spooky',[['groan',.4]],['whoosh','tada'],['groan'],['rustle']],
+ bg:()=>B.room('#e8d6a8','#d4bc86','#a88a5a')+`${[30,290].map(x=>`<rect x="${x-10}" y="30" width="20" height="134" fill="#f2e6c8" ${K}/>`).join('')}<path d="M44 168V90q0-14 20-14t20 14v78z" fill="#d4a832" ${K}/><circle cx="64" cy="98" r="9" fill="#2a8ac9" ${st(1.5)}/><path d="M56 112h16M56 124h16" stroke="#111" stroke-width="2"/>`,
+ v:m=>person(250,150,.85,m,{shirt:'#2c3e70',pants:'#2c3e70',extra:capHat}),
+ t:person(0,150,.9,'grumpy',{skin:'#e8dcc0',shirt:'#e8dcc0',pants:'#e8dcc0',extra:'<path d="M-10-40l20 6M-10-32l20-4M-10-26l20 4M-10-16l22 4M-10-8l22-4" stroke="#b8a888" stroke-width="2"/><path d="M8-15h20M-6-13h24" stroke="#e8dcc0" stroke-width="5" stroke-linecap="round"/><circle cx="-4" cy="-32" r="2" fill="#ff2a2a"/><circle cx="4" cy="-32" r="2" fill="#ff2a2a"/>'}),from:[90,0],to:[206,0],
+ tw:`<path d="M100 168q30-14 60 0q-30 6-60 0z" fill="#e8dcc0" ${K}/><path d="M110 164q20-6 40 0" stroke="#b8a888" stroke-width="2" fill="none"/>`,hero:[170,128,.46],ww:'UNWRAPPED!',sw:'TANGLED!',mark:'<path d="M156 104l28 10M156 120l28-6" stroke="#e8dcc0" stroke-width="5"/>',
+ tl:person(214,150,.9,'happy',{skin:'#e8dcc0',shirt:'#e8dcc0',pants:'#e8dcc0'}),vl:person(256,150,.85,'grumpy',{skin:'#e8dcc0',shirt:'#e8dcc0',pants:'#e8dcc0',extra:'<path d="M-10-36l20 6M-10-28l20-4M-10-14l20 4" stroke="#b8a888" stroke-width="2"/>'}),lw:'WRAPPED!'}),
+
+mk({key:'mirror',name:'The haunted mirror',peril:'A ghost in the hallway mirror is pulling a kid INTO the glass!',
+ win:'{hero} throws a blanket over the mirror. The ghost gets bored and goes to haunt the neighbors.',
+ lose:'Too late... the kid got pulled into the mirror. Now he waves at everyone from inside it.',
+ soft:'{hero} yanked the kid out just in time, but now the hero’s reflection keeps making faces at him.',
+ au:['spooky',[['groan',.25],['whoosh',.2]],['tada'],['zoop'],['boing']],
+ bg:()=>B.room('#4a4060','#2e2844','#3a3048')+`<rect x="30" y="30" width="80" height="130" rx="40" fill="#bfd8e8" ${st(4)}/><rect x="30" y="30" width="80" height="130" rx="40" fill="none" stroke="#d4a832" stroke-width="7"/><g class="bob"><path d="M54 120q-6-50 16-56q22 6 16 56l-6-6-5 6-5-6-5 6-5-6z" fill="#fff" opacity=".85" ${st(1.5)}/><circle cx="64" cy="84" r="3" fill="#111"/><circle cx="76" cy="84" r="3" fill="#111"/><ellipse cx="70" cy="96" rx="4" ry="5" fill="#111"/></g>`,
+ v:()=>`<g class="tw"><path d="M100 110q30-4 60 4" stroke="#fff" stroke-width="5" opacity=".6" fill="none" stroke-linecap="round"/></g>`,
+ t:kidP(0,0,.85,'scared'),from:[220,150,1,0],to:[150,150,1,-25],
+ tw:`<rect x="26" y="26" width="88" height="138" rx="40" fill="#7a3ab0" ${K}/>`,vs:m=>kidP(250,150,.85,m),hero:[190,128,.46],ww:'BOO-HOO!',sw:'WEIRD!',
+ tl:`<g transform="translate(70 130) scale(.5)">${kidP(0,0,1,'scared')}</g>`,lw:'TRAPPED!',wp:[220,50]}),
+
+mk({key:'werewolf',keepV:'lose',name:'Full moon rising',peril:'The full moon is rising, and Uncle Bob is starting to get... hairy.',
+ win:'{hero} pulls a giant cloud over the moon. Uncle Bob is back to normal and very confused.',
+ lose:'Too late... AWOOOO! Uncle Bob turned into a werewolf and ate all the hot dogs. Even the raw ones.',
+ soft:'{hero} covered the moon just in time, but Uncle Bob is stuck with a really hairy face.',
+ au:['wind',[['growl',.3,.4]],['tada'],['howl'],['growl']],
+ bg:()=>bg('#0e0a2a','#2e2266')+stars+`<path d="M0 150l30-40 30 40zM40 156l26-50 26 50zM250 156l26-46 26 46z" fill="#16301e"/><rect y="168" width="320" height="32" fill="#1e3a24"/><path d="M200 168l14-14 14 14z" fill="#ff8a00"/><g class="tw"><path d="M206 160q8-14 16 0" fill="#ffd23f"/></g>`,
+ v:m=>`<g>${person(150,150,.9,m,{shirt:'#c0392b',pants:'#2c3e70',hair:'#5a3a1a'})}<g id="fur" opacity="${m==='lose'?1:m==='grumpy'?.6:0}"><path d="M139 112q11-16 22 0l-2 10-9 4-9-4z" fill="#6b4226"/><path d="M140 102l-4-10 8 6M160 102l4-10-8 6" fill="#6b4226" stroke="#111" stroke-width="1.2"/></g></g>`,
+ t:`<circle r="22" fill="#fff3c4" ${st(1.5)}/><circle cx="-6" cy="-4" r="4" fill="#e8dca8"/><circle cx="8" cy="6" r="3" fill="#e8dca8"/>`,from:[270,190],to:[270,40],behind:true,dyn:(p,g)=>g('fur').setAttribute('opacity',Math.max(0,p*1.4-.3).toFixed(2)),
+ tw:`<circle cx="270" cy="40" r="22" fill="#fff3c4"/>`+cloud(270,44,1.3),hero:[230,128,.46],ww:'PHEW!',sw:'HAIRY!',
+ tl:`<circle cx="270" cy="40" r="22" fill="#fff3c4" ${st(1.5)}/>`,vl:`<path d="M140 82l4 10M160 82l-4 10" stroke="#111" stroke-width="1"/><path d="M146 126l2 4 2-4M152 126l2 4 2-4" stroke="#fff" stroke-width="1.5"/>`,lw:'AWOOOO!'}),
+
+mk({key:'witch',name:'Toad in the witch’s cauldron',peril:'A witch is about to drop a little toad into her bubbling soup!',
+ win:'{hero} swaps the toad for a rubber duck. The witch’s soup turns into bubble bath!',
+ lose:'Too late... BLOOP! Toad soup. The witch says it needs more salt.',
+ soft:'{hero} saved the toad just in time, but the witch zapped him and now he croaks when he talks.',
+ au:['boil',[['cackle',.3],['blip',1]],['ribbit','tada'],['gloop','cackle'],['ribbit']],
+ bg:()=>bg('#2a3a2a','#1a2a1a')+`<rect y="168" width="320" height="32" fill="#3a2a1a"/><g fill="#4a5a3a">${[20,60,100].map(y=>`<rect x="250" y="${y}" width="60" height="6"/>`).join('')}</g>${[262,282,298].map((x,i)=>`<rect x="${x}" y="${8+i*40}" width="10" height="12" rx="2" fill="${['#ff4d6d','#7ed957','#b05fd6'][i]}" ${st(1.2)}/>`).join('')}<path d="M110 130h100l-10 44h-80z" fill="#222" ${K}/><ellipse cx="160" cy="130" rx="54" ry="9" fill="#9b59b6" ${K}/><g class="tw"><circle cx="140" cy="126" r="5" fill="#c38fe0"/><circle cx="176" cy="124" r="6" fill="#c38fe0"/></g><g class="tw"><path d="M140 168q8-14 16 0q8-12 16 0" fill="#ff8a00"/></g>`+person(64,150,1,'happy',{skin:'#7ed957',shirt:'#3a1a5a',pants:'#3a1a5a',hair:'#222',extra:'<path d="M-18-38h36l-18-36z" fill="#222" stroke="#111" stroke-width="1.5"/><path d="M-20-38h40" stroke="#222" stroke-width="5"/><path d="M8-14l60-26" stroke="#7ed957" stroke-width="5" stroke-linecap="round"/>'}),
+ v:()=>'',t:`<g transform="translate(128 70)"><g class="wob">${frog(0,0,.8,'scared')}</g></g>`,to:[30,36],
+ tw:`<g transform="translate(160 120)"><ellipse rx="10" ry="7" fill="#ffd23f" ${st(1.5)}/><circle cx="7" cy="-8" r="6" fill="#ffd23f" ${st(1.5)}/></g>`,vs:m=>frog(250,150,.8,m),hero:[220,120,.44],ww:'BUBBLE BATH!',sw:'CROAK!',
+ tl:`<g class="tw"><path d="M150 126l-4-10M170 126l4-10" stroke="#5cc85c" stroke-width="4"/></g>`,lw:'BLOOP!',wp:[220,50]}),
+
+mk({key:'skeletons',name:'Skeletons in the graveyard',peril:'Skeletons are rising out of their graves and creeping toward the gravedigger!',
+ win:'{hero} throws a giant bone. The skeletons chase it like puppies and fall apart into a big pile.',
+ lose:'Too late... the skeletons made the gravedigger join their dance party. Forever. He’s all bones now.',
+ soft:'{hero} stopped them just in time, but a skeleton stole his boots.',
+ au:['spooky',[['rattle',.6]],['rattle','tada'],['rattle','cackle'],['rattle']],
+ bg:()=>B.night('#2a3328')+`${[40,90,140].map(x=>`<path d="M${x-12} 168v-22q0-12 12-12t12 12v22z" fill="#8a8f99" ${K}/><path d="M${x-5} 150h10M${x} 145v12" stroke="#555" stroke-width="2"/>`).join('')}<path d="M190 168l8-30M210 168l-8-30" stroke="#5a3a1a" stroke-width="3"/>`,
+ v:m=>person(260,150,.85,m,{shirt:'#6b4226',pants:'#3a2a1a',hair:'#777',extra:'<path d="M16-6l14-30" stroke="#8b5a2b" stroke-width="3"/><path d="M26-40l8 0-4 8z" fill="#aaa" stroke="#111" stroke-width="1"/>'}),
+ t:skel(40,150,.9)+skel(90,150,.9)+skel(140,150,.9),from:[0,40],to:[90,0],fg:`<rect y="168" width="320" height="32" fill="#2a3328"/>`,fgl:'',
+ tw:`<path d="M60 168q40-16 80 0z" fill="#f4f4f4" ${K}/><path d="M70 160l16-4M100 156l14 6M90 164l12-6" stroke="#ccc" stroke-width="3"/>`,hero:[200,128,.46],ww:'BONE PILE!',sw:'MY BOOTS!',
+ tl:skel(150,150,.9)+skel(200,150,.9),vl:skel(250,150,.9,'happy')+`<path d="M244 112l-8-8" stroke="#777" stroke-width="2"/>`,lw:'RATTLE!'}),
+
+mk({key:'spider',name:'Fly in the spider web',peril:'A little fly is stuck in a web, and a huge spider is crawling down to get him!',
+ win:'{hero} snips the web and the fly zooms free. The spider is all tangled in its own silk.',
+ lose:'Too late... the spider wrapped the fly up for lunch.',
+ soft:'{hero} freed the fly just in time, but now HE’S stuck in the web.',
+ au:['spooky',[['flybuzz',.6]],['flybuzz','tada'],['rustle'],['boing']],
+ bg:()=>bg('#d8d0e8','#b8b0c8')+`<g stroke="#fff" stroke-width="1.6" fill="none" opacity=".9">${[0,30,60,90,120,150].map(a=>`<path d="M160 100L${(160+Math.cos(a*Math.PI/180*2)*200).toFixed(0)} ${(100+Math.sin(a*Math.PI/180*2)*200).toFixed(0)}"/>`).join('')}${[20,40,60,80].map(r=>`<circle cx="160" cy="100" r="${r}"/>`).join('')}</g>`,
+ v:m=>fly(160,104,m),t:spider,from:[160,-20],to:[160,74],
+ tw:`<g transform="translate(240 40)"><path d="M-14-8q14-12 28 0q-6 14-14 14q-8 0-14-14z" fill="#eee" ${st(1.5)}/></g>`,vs:m=>fly(80,60,m),hero:[200,128,.46],ww:'BZZ FREE!',sw:'STUCK!',mark:'<path d="M180 100l40 30M220 100l-40 30" stroke="#fff" stroke-width="2"/>',
+ tl:`<g transform="translate(160 40)">${spider}</g>`,vl:`<ellipse cx="160" cy="104" rx="10" ry="14" fill="#eee" ${st(1.5)}/><path d="M152 98h16M152 106h16M152 112h16" stroke="#ccc" stroke-width="1.5"/><circle cx="157" cy="98" r="2" fill="#111"/><circle cx="163" cy="98" r="2" fill="#111"/>`,lw:'LUNCH!',wp:[96,40]}),
+
+mk({key:'blackhole',name:'Hamster vs. the black hole',peril:'A hamster’s space capsule is getting sucked toward a black hole!',
+ win:'{hero} tows the capsule to safety. The hamster runs a victory lap in his wheel.',
+ lose:'Too late... the black hole stretched the hamster into one very long hamster noodle. Spaghettified!',
+ soft:'{hero} pulled the capsule out just in time, but got stretched an inch taller.',
+ au:['space',[['zoop',.25]],['chime'],['zoop'],['boing']],
+ bg:()=>B.space()+`<g id="bh" transform="translate(70 100)"><g class="spin" style="animation-duration:3s"><ellipse rx="56" ry="20" fill="none" stroke="#ff8a00" stroke-width="5" opacity=".8"/><ellipse rx="44" ry="14" fill="none" stroke="#ffd23f" stroke-width="3" opacity=".8"/></g><circle r="26" fill="#000" stroke="#7a3ab0" stroke-width="3"/></g>`,
+ v:()=>'',t:`<g><circle r="22" fill="#bfe9ff" opacity=".45" ${st(2)}/>${hamster(0,6,'scared')}</g>`,from:[250,90],to:[110,98,.8,-60],
+ tw:'',vs:m=>`<g transform="translate(250 70)"><circle r="22" fill="#bfe9ff" opacity=".45" ${st(2)}/>${hamster(0,6,m)}</g>`,hero:[200,120,.46],ww:'ESCAPED!',sw:'STREEETCH!',hp:[250,30],
+ tl:`<path d="M96 100q60-10 150-30" stroke="#e5b77a" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M96 100q60-10 150-30" stroke="#111" stroke-width="1.2" fill="none"/><circle cx="246" cy="70" r="7" fill="#e5b77a" ${st(1.5)}/>`,lw:'SPAGHETTI!',wp:[220,150],
+ dyn:(p,g)=>g('bh').setAttribute('transform',`translate(70 100) scale(${(1+p*.4).toFixed(2)})`)}),
+
+mk({key:'poolshark',name:'Shark in the swimming pool',peril:'Somebody put a SHARK in the swimming pool, and it’s circling a kid on a floatie!',
+ win:'{hero} gives the shark a big bonk on the nose. It sulks in the shallow end.',
+ lose:'Too late... CHOMP! The shark ate the floatie. And the kid’s swimsuit. Very embarrassing.',
+ soft:'{hero} saved the kid just in time, but the shark ate his cape for dessert.',
+ au:['water',[['splash',.2]],['bonk','tada'],['chomp'],['chomp']],
+ bg:()=>bg('#bfe9ff','#e6f7ff')+`<rect y="90" width="320" height="110" fill="#5ac8fa"/><g stroke="#8fe0ff" stroke-width="1.5">${[110,130,150,170,190].map(y=>`<path d="M0 ${y}h320"/>`).join('')}</g><rect y="84" width="320" height="10" fill="#fff" ${st(1.5)}/>`,
+ v:m=>`<g transform="translate(240 120)"><ellipse rx="26" ry="9" fill="#ff4d6d" ${K}/><ellipse rx="12" ry="4" fill="#5ac8fa"/>${kidP(0,-6,.7,m,{noLegs:1})}</g>`,
+ t:shark,from:[-40,130,.8],to:[180,124,.8],fg:waves(132,'#4ab8ea'),
+ tw:`<g transform="translate(60 150) scale(.6)">${shark}</g>`,hero:[190,104,.42],ww:'BAD SHARK!',sw:'MY CAPE!',
+ tl:`<g transform="translate(200 128) scale(.8)">${shark}</g>`,vl:`<g transform="translate(270 80)"><rect x="-14" y="-6" width="28" height="22" fill="#fff" ${st(1.5)}/>${kidP(0,0,.6,'scared',{noLegs:1})}</g>`,lw:'CHOMP!'}),
+
+mk({key:'chickenzilla',name:'Chicken-zilla',peril:'A GIANT chicken is stomping through the city toward the little houses!',
+ win:'{hero} tosses a truckload of corn. Chicken-zilla eats it all and takes a nap.',
+ lose:'Too late... Chicken-zilla sat on the whole neighborhood like a nest. BAWK!',
+ soft:'{hero} stopped the chicken just in time, but got pecked on the head about 40 times.',
+ au:['rumble',[['stomp',.6,0,1],['bawk',.3]],['bawk','tada'],['bawk','crash'],['bawk']],
+ bg:()=>B.day('#9aa3ad')+`<g fill="#b9d9ef">${[[0,60,40],[44,80,30],[80,50,36]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${168-y}"/>`).join('')}</g>`,
+ v:m=>[200,240,280].map((x,i)=>`<rect x="${x}" y="140" width="28" height="28" fill="${['#ff9f43','#7fd3f7','#ffd23f'][i]}" ${K}/><path d="M${x-4} 142l18-14 18 14z" fill="#c0392b" ${K}/>`).join('')+person(260,174,.4,m,{shirt:'#3d8bfd'}),
+ t:chickenBig,from:[40,96,.9],to:[150,90,1.05],
+ tw:`<g transform="translate(90 110) scale(.8)">${chickenBig.replace('<path d="M26-36l12 4"','<path d="M26-30l12 0"')}</g>`,hero:[180,112,.42],ww:'BAWK!',sw:'PECK PECK!',
+ tl:`<g transform="translate(240 100) scale(1.05)">${chickenBig}</g>`,lw:'NEST!'}),
+
+mk({key:'toilet',name:'The toilet monster',peril:'A slimy tentacle is rising out of the toilet, reaching for the cat!',
+ win:'{hero} plunges the tentacle back down and flushes. Bye-bye, toilet monster!',
+ lose:'Too late... GLUG! The cat got pulled down the toilet. He came out of the neighbor’s toilet, wet and furious.',
+ soft:'{hero} saved the cat just in time, but the plunger is stuck on his head.',
+ au:['water',[['gloop',.4],['hiss',.2]],['flush'],['flush','meow'],['pop']],
+ bg:()=>B.room('#d8f0f8','#b8e0f0','#e8e8e8')+`<g stroke="#a8d0e0" stroke-width="1.5">${[30,60,90,120].map(y=>`<path d="M0 ${y}h320"/>`).join('')}</g>`+toilet,
+ v:m=>kitten(254,156,1,m),t:`<path d="M0 0q-10-40 20-60q30-20 40 10" stroke="#7ed957" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="58" cy="-48" r="5" fill="#5cb83a"/><circle cx="30" cy="-58" r="4" fill="#5cb83a"/>`,from:[160,118,.4],to:[170,118,1.3],behind:false,
+ tw:`<path d="M146 60l10 20M156 52h20" stroke="#8b5a2b" stroke-width="5"/><ellipse cx="166" cy="48" rx="14" ry="8" fill="#ef2b2d" ${st(1.5)}/>`,hero:[220,128,.46],ww:'FLUSHED!',sw:'STUCK!',mark:'<ellipse cx="220" cy="88" rx="12" ry="7" fill="#ef2b2d" stroke="#111" stroke-width="1.5"/><path d="M220 80v-14" stroke="#8b5a2b" stroke-width="5"/>',
+ tl:`<g transform="translate(170 118) scale(1.3)"><path d="M0 0q-10-40 20-60q30-20 40 10" stroke="#7ed957" stroke-width="12" fill="none" stroke-linecap="round"/></g>`,lw:'GLUG!'}),
+
+mk({key:'cart',name:'Runaway shopping cart',peril:'A shopping cart with a puppy inside is rolling down the hill, straight toward the lake!',
+ win:'{hero} grabs the cart just before the water. The puppy licks his whole face.',
+ lose:'Too late... SPLASH! The cart rolled into the lake. The puppy dog-paddled out, but now he hates baths forever.',
+ soft:'{hero} stopped the cart just in time, but slipped into the lake himself.',
+ au:['roll',[['whimper',.3]],['woof'],['splash'],['splash']],
+ bg:()=>bg('#9fd8ff','#e6f7ff')+cloud(240,30,.8)+`<path d="M0 60L230 170V200H0z" fill="#7cc966"/><rect x="230" y="160" width="90" height="40" fill="#2f8fd6"/><path d="M0 60L230 170" stroke="#3f8f3f" stroke-width="2"/>`,
+ v:()=>'',t:cart(puppy(-2,-34,.6,'scared')),from:[30,64,1,26],to:[200,146,1,26],
+ vs:m=>`<g transform="translate(150 132) rotate(26)">${cart(puppy(-2,-34,.6,m))}</g>`,hero:[200,118,.42],ww:'WHOA!',sw:'SPLASH!',mark:drops(196,80),
+ tl:`<g transform="translate(250 176) rotate(60)">${cart('')}</g>`+puppy(286,166,.55,'grumpy')+bubbles(270,170),lw:'SPLASH!'}),
+
+mk({key:'flytrap',name:'Giant flytrap vs. the mail carrier',peril:'A giant Venus flytrap is stretching toward the mail carrier!',
+ win:'{hero} feeds the flytrap a stack of junk mail. It munches happily.',
+ lose:'Too late... GULP! The flytrap ate the mail carrier. Nobody on the street gets birthday cards now.',
+ soft:'{hero} pulled the mail carrier away just in time, but the plant ate his boot.',
+ au:[null,[['chomp',.4]],['chomp','tada'],['gulp'],['chomp']],
+ bg:()=>B.day()+`<rect x="268" y="120" width="8" height="48" fill="#8b5a2b"/><rect x="256" y="104" width="32" height="20" rx="6" fill="#3d8bfd" ${K}/><path d="M40 168q-6-60 10-80" stroke="#3fae6a" stroke-width="10" fill="none"/><path d="M20 168q10-20 30-14M70 168q-10-20-20-14" stroke="#3fae6a" stroke-width="6" fill="none"/>`,
+ v:m=>person(230,150,.85,m,{shirt:'#2c5aa0',pants:'#2c5aa0',extra:capHat+'<rect x="8" y="-14" width="14" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>'}),
+ t:flytrap,from:[60,90,.8],to:[196,108,1.1],dyn:(p,g)=>{},
+ tw:`<g transform="translate(60 90) scale(.8)">${flytrap}</g><rect x="56" y="92" width="10" height="8" fill="#fff" ${st(1)}/>`,hero:[160,128,.46],ww:'NOM NOM!',sw:'MY BOOT!',
+ tl:`<g transform="translate(220 120) scale(1.2)">${flytrap.replace(/q-16-14 -4-28q16 4 18 22z/,'q-14-6 0-10q14 4 14 10z')}</g><path d="M226 140l-4 16M234 140l4 16" stroke="#2c5aa0" stroke-width="6"/>`,lw:'GULP!'}),
+
+mk({key:'quicksand',name:'Explorer in quicksand',peril:'An explorer stepped in quicksand and is sinking fast!',
+ win:'{hero} swings in on a vine and yanks the explorer free. Pop!',
+ lose:'Too late... the explorer sank all the way down. Only his hat is left. The quicksand burped.',
+ soft:'{hero} pulled him out just in time, but the quicksand kept his pants.',
+ au:['jungle',[['gloop',.5]],['pop','tada'],['gloop','burp'],['pop']],
+ bg:()=>bg('#7fd18a','#d8f5c8')+`<g fill="#3f9e4f">${[[30,30],[110,16],[220,26],[300,40]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="36"/>`).join('')}</g><path d="M120 0q10 60-4 110" stroke="#2e7d32" stroke-width="4" fill="none"/><rect y="150" width="320" height="50" fill="#9a7a4a"/><ellipse cx="170" cy="168" rx="80" ry="18" fill="#d8b46a" ${K}/>`,
+ v:()=>'',t:explorer('scared'),from:[170,150],to:[170,196],fg:`<path d="M90 168q80 24 160 0v32H90z" fill="#c9a058"/><path d="M90 168q80 24 160 0" stroke="#111" stroke-width="2" fill="none"/>`,
+ vs:m=>`<g transform="translate(250 150)">${explorer(m)}</g>`,hero:[120,110,.44],ww:'POP!',sw:'MY PANTS!',
+ tl:`<g class="bob"><path d="M152 168h36M158 168q0-12 12-12t12 12" fill="#d9b880" ${st(1.5)}/></g>`,lw:'BLORP!'}),
+
+mk({key:'lava',name:'Dinosaur egg vs. lava',peril:'Lava is rising around a rock with a dinosaur egg on top!',
+ win:'{hero} grabs the egg just in time. It hatches in his arms. A baby dino!',
+ lose:'Too late... the lava reached the egg. It’s hard-boiled now. Oops.',
+ soft:'{hero} saved the egg just in time, but the lava melted the bottoms of his boots.',
+ au:['rumble',[['blip',.8],['sizzle',.2]],['chime'],['sizzle'],['sizzle']],
+ bg:()=>bg('#3a1a10','#7a2a10')+`<path d="M60 120l60-90h40l60 90z" fill="#3a2418" ${K}/><path d="M130 30q10-20 20 0" fill="#ff6a00"/><g class="bob"><circle cx="140" cy="20" r="8" fill="#555"/><circle cx="152" cy="8" r="10" fill="#666"/></g><path d="M150 100v76h30v-76z" fill="#5a4030" ${K}/>`,
+ v:m=>`<ellipse cx="165" cy="88" rx="13" ry="16" fill="#f4ecd8" ${K}/><circle cx="160" cy="84" r="3" fill="#7ed957"/><circle cx="170" cy="94" r="3" fill="#7ed957"/>${m==='scared'?'<path d="M158 84l6 4 4-6" stroke="#111" stroke-width="1.2" fill="none"/>':''}`,
+ t:`<rect x="0" y="0" width="320" height="200" fill="#ff5a00"/><g class="wave"><path d="M0 0q20-8 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0" stroke="#ffd23f" stroke-width="5" fill="none"/></g>`,from:[0,180],to:[0,108],
+ vs:m=>`<g transform="translate(250 130)"><path d="M-10 4q-4-20 6-24h8q10 4 6 24z" fill="#7ed957" ${K}/><g transform="translate(0 -12)">${eyes(3,0,m,2.4)}</g><path d="M-14 4h28l-4 10h-20z" fill="#f4ecd8" ${st(1.5)}/></g>`,tw:`<rect y="170" width="320" height="30" fill="#ff5a00"/>`,hero:[210,118,.44],ww:'HATCHED!',sw:'HOT FEET!',
+ tl:`<rect y="104" width="320" height="96" fill="#ff5a00"/><ellipse cx="165" cy="96" rx="13" ry="16" fill="#8a6a4a" ${K}/>`,lw:'SIZZLE!'}),
+
+mk({key:'trex',name:'T-rex chasing the jeep',peril:'A T-rex is chasing the tour jeep, and it’s catching up!',
+ win:'{hero} throws a giant stick. The T-rex chases it like a puppy. Good boy!',
+ lose:'Too late... CHOMP! The T-rex had a tourist snack. The jeep was the crunchy part.',
+ soft:'{hero} saved the jeep just in time, but the T-rex gave him a big slobbery lick.',
+ au:['engine',[['stomp',.6,0,1],['roar',.2]],['tada'],['roar','crash'],['splat']],
+ bg:()=>bg('#9fe0a8','#e8f8d8')+`<g fill="#3f9e4f">${[[20,40],[90,20],[300,30]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="40"/>`).join('')}</g><rect y="162" width="320" height="38" fill="#c9a26b"/>`,
+ v:m=>jeep(m),t:trex,from:[40,140,.7],to:[150,136,.9],
+ tw:`<g transform="translate(60 140) scale(.6) scale(-1 1)">${trex}</g><path d="M10 100l40-8" stroke="#8b5a2b" stroke-width="6"/>`,hero:[160,128,.44],ww:'FETCH!',sw:'SLOBBER!',mark:drops(160,90),
+ tl:`<g transform="translate(200 136) scale(.9)">${trex}</g>`,vl:`<g transform="translate(140 0)"><rect x="200" y="140" width="40" height="20" rx="4" fill="#e8c46a" ${K} transform="rotate(20 220 150)"/></g>`,lw:'CHOMP!'}),
+
+mk({key:'mower',name:'Evil robot lawnmower',peril:'A robot lawnmower went evil and it’s mowing straight toward the garden gnomes!',
+ win:'{hero} flips the mower over. The gnomes throw him a tiny parade.',
+ lose:'Too late... SHRED! The gnomes got mowed into gnome confetti.',
+ soft:'{hero} stopped the mower just in time, but it gave his cape a buzz cut.',
+ au:['whirr',[['metal',.3]],['click','cheer'],['crash'],['snip']],
+ bg:()=>B.day('#6fcf6f')+`<rect x="250" y="80" width="70" height="88" fill="#fff4e0" ${K}/><path d="M244 82l41-30 41 30z" fill="#c0392b" ${K}/>`,
+ v:m=>gnome(220,m)+gnome(250,m)+gnome(280,m),t:mower,from:[30,160],to:[180,160],
+ tw:`<g transform="translate(120 152) rotate(180)">${mower}</g>`,hero:[170,128,.44],ww:'MOW-NO!',sw:'BUZZ CUT!',
+ tl:`<g transform="translate(230 160)">${mower}</g><g class="pop">${[[200,120,'#ef2b2d'],[240,110,'#3d8bfd'],[280,126,'#fff'],[220,140,'#f1c27d'],[260,90,'#ef2b2d']].map(([a,b,c])=>`<rect x="${a}" y="${b}" width="8" height="6" fill="${c}" ${st(1)} transform="rotate(${a%40} ${a} ${b})"/>`).join('')}</g>`,lw:'SHRED!'}),
+
+mk({key:'dentures',keepV:'scared',name:'Grandpa’s runaway false teeth',peril:'Grandpa’s false teeth are chattering across the counter, straight toward the garbage disposal!',
+ win:'{hero} catches the teeth and pops them back in. Grandpa smiles the biggest smile ever.',
+ lose:'Too late... GRRRIND! The teeth went down the disposal. Grandpa eats soup through a straw now.',
+ soft:'{hero} caught the teeth just in time, but they bit him right on the finger.',
+ au:[null,[['chatter',.8]],['tada'],['metal','crash'],['chomp']],
+ bg:()=>B.room('#fff4e0','#ffe0b2','#bfa080')+`<rect y="120" width="320" height="10" fill="#d9d9d9" ${K}/><rect y="130" width="320" height="38" fill="#a0652d" ${st(1.5)}/><ellipse cx="250" cy="122" rx="30" ry="6" fill="#999" ${K}/><g class="spin"><path d="M240 122h20M250 118v8" stroke="#555" stroke-width="2"/></g><path d="M270 120v-30q0-8 -8-8h-10" stroke="#9aa3ad" stroke-width="5" fill="none"/>`,
+ v:m=>person(50,124,.9,m,{shirt:'#7b8fa1',hair:'#ddd',noLegs:1,extra:m==='happy'?'':'<path d="M-4-24q4 2 8 0" stroke="#111" stroke-width="2"/>'}),
+ t:`<g class="wob">${teeth}</g>`,from:[100,110],to:[226,114],
+ vs:m=>person(50,124,.9,m,{shirt:'#7b8fa1',hair:'#ddd',noLegs:1,extra:'<path d="M-6-25h12" stroke="#fff" stroke-width="3"/>'}),hero:[150,110,.44],ww:'CHOMP CHOMP!',sw:'YOWCH!',
+ tl:`<g class="pop"><rect x="236" y="96" width="6" height="6" fill="#fff" ${st(1)}/><rect x="256" y="90" width="5" height="5" fill="#ff8fa8" ${st(1)}/></g>`,lw:'GRRRIND!'}),
+
+mk({key:'drain',name:'Rubber ducks vs. the drain',peril:'Somebody pulled the plug! The rubber duck family is swirling toward the drain!',
+ win:'{hero} plugs the drain with his thumb. The ducks keep swimming. Squeak!',
+ lose:'Too late... GLUG GLUG! The rubber ducks went down the drain. They live in the ocean now.',
+ soft:'{hero} plugged it just in time, but now his toe is stuck in the drain.',
+ au:['water',[['squeak',.5]],['squeak','tada'],['blub'],['squeak']],
+ bg:()=>bg('#e8f4ff','#cfe6f5')+`<rect x="20" y="20" width="280" height="160" rx="70" fill="#fff" ${K}/><rect x="36" y="36" width="248" height="128" rx="60" fill="#7fc4f0"/><g transform="translate(160 100)"><g class="spin" style="animation-duration:2s"><path d="M0 0m-40 0a40 16 0 1 0 80 0M0 0m-26 0a26 10 0 1 1 52 0" stroke="#fff" stroke-width="2.5" fill="none" opacity=".8"/></g><circle r="8" fill="#555" ${st(1.5)}/></g>`,
+ v:()=>'',t:[[-30,-6],[0,-12],[26,-4]].map(([x,y])=>`<g transform="translate(${x} ${y})">${duck(0,0,.6,'scared',1)}</g>`).join(''),from:[220,90,1,0],to:[160,100,.4,200],
+ vs:m=>[[200,80],[226,90],[250,82]].map(([x,y])=>duck(x,y,.6,m,1)).join(''),hero:[110,108,.42],ww:'SQUEAK!',sw:'TOE STUCK!',
+ tl:bubbles(160,90),lw:'GLUG GLUG!',wp:[230,40]}),
+
+mk({key:'cannonball',name:'Human cannonball gone wrong',peril:'The circus cannon is aimed at the lion cage instead of the net, and the fuse is burning!',
+ win:'{hero} spins the cannon around just in time. BOOM! A perfect landing in the net. Ta-da!',
+ lose:'Too late... BOOM! The human cannonball shot straight into the lion cage. The lion is wearing his helmet now.',
+ soft:'{hero} turned the cannon just in time, but got singed by the blast.',
+ au:['crowd',[['fuse',2,0,1]],['boom','cheer'],['boom','roar'],['boom','cough']],
+ bg:()=>bg('#ffd6e0','#fff0f4')+`${[0,40,80,120,160,200,240,280].map((x,i)=>`<path d="M${x} 0h40L${x+20} 60z" fill="${i%2?'#ef2b2d':'#fff'}" opacity=".9"/>`).join('')}<rect y="168" width="320" height="32" fill="#d9b46a"/><rect x="230" y="110" width="80" height="58" fill="none" stroke="#555" stroke-width="3"/><path d="M240 110v58M254 110v58M268 110v58M282 110v58M296 110v58" stroke="#555" stroke-width="3"/><circle cx="270" cy="146" r="16" fill="#d9822b"/><circle cx="270" cy="146" r="10" fill="#f4c542" ${st(1.5)}/>`+`<g transform="translate(110 150) rotate(-20)"><rect x="-30" y="-14" width="80" height="28" rx="10" fill="#3d5afe" ${K}/><circle cx="50" cy="0" r="14" fill="#2a3a9a" ${K}/></g><circle cx="90" cy="164" r="14" fill="#8b5a2b" ${K}/><path id="fuse" d="M80 160q-30 4-50-10" stroke="#8b5a2b" stroke-width="3" fill="none" stroke-dasharray="60"/>`,
+ v:m=>`<g transform="translate(158 134)">${kidP(0,0,.55,m,{shirt:'#ef2b2d',noLegs:1,extra:'<path d="M-11-36q0-12 11-12t11 12" fill="#fff" stroke="#111" stroke-width="1.5"/>'})}</g>`,
+ t:`<g class="tw">${burst(0,0,6,'#ffd23f',6)}</g>`,from:[30,150],to:[80,160],dyn:(p,g)=>g('fuse').setAttribute('stroke-dashoffset',(p*60).toFixed(0)),
+ tw:`<path d="M30 130q20 10 40 0" stroke="#fff" stroke-width="3" fill="none"/>`,vs:m=>`<g transform="translate(40 120)">${kidP(0,0,.55,m,{shirt:'#ef2b2d',noLegs:1})}</g>`,hero:[190,128,.44],ww:'TA-DA!',sw:'SINGED!',
+ tl:burst(270,140,24,'#ff8a00')+`<circle cx="270" cy="140" r="7" fill="#fff" ${st(1.5)}/>`,lw:'BOOM!'}),
+
+mk({key:'bomb',keepV:'scared',name:'Cartoon bomb in the bakery',peril:'A bandit rolled a cartoon bomb into the bakery, and the fuse is getting shorter!',
+ win:'{hero} dunks the bomb in a bucket of milk. Fizzle! The baker gives him a free donut.',
+ lose:'Too late... KABOOM! Every cake in the bakery exploded. It’s raining frosting all over town.',
+ soft:'{hero} put out the fuse just in time, but not before it blackened his face like a chimney sweep.',
+ au:[null,[['fuse',2,0,1],['snore',.3]],['sizzle','tada'],['boom'],['cough']],
+ bg:()=>B.room('#ffe8f0','#ffd0e0','#c9a26b')+`<rect x="180" y="100" width="130" height="68" fill="#fff" ${K}/><rect x="186" y="106" width="118" height="40" fill="#e8f6ff" ${st(1.5)}/>${cake(214,140,.45)}${cake(270,140,.45)}<text x="80" y="40" font-family="Bangers,Impact,sans-serif" font-size="22" fill="#ff4d8d" text-anchor="middle" stroke="#111" stroke-width="1">BAKERY</text>`,
+ v:m=>person(60,150,.9,m,{shirt:'#fff',pants:'#555',extra:chefHat})+(m==='scared'?`<g class="tw"><text x="70" y="96" font-family="Bangers,Impact,sans-serif" font-size="14" fill="#555">Zzz</text></g>`:''),
+ t:`<circle r="18" fill="#222" ${K}/><rect x="-5" y="-24" width="10" height="7" fill="#555"/><path id="bf" d="M0-24q8-14 20-12" stroke="#8b5a2b" stroke-width="3" fill="none" stroke-dasharray="26"/><circle cx="-6" cy="-6" r="4" fill="#fff" opacity=".5"/>`,from:[130,150],to:[150,150],
+ dyn:(p,g)=>g('bf').setAttribute('stroke-dashoffset',(p*26).toFixed(1)),
+ tw:`<path d="M126 168l-4-24h36l-4 24z" fill="#ddd" ${K}/><ellipse cx="140" cy="144" rx="18" ry="4" fill="#fff"/>`,hero:[180,124,.42],ww:'FIZZLE!',sw:'SOOTY!',mark:'<circle cx="176" cy="98" r="4" fill="#333"/><circle cx="186" cy="104" r="4" fill="#333"/>',
+ tl:burst(150,120,60,'#ff8a00')+burst(150,120,34)+[[60,40],[120,30],[240,50],[280,30],[200,70]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="6" fill="#ff9ec7" ${st(1.2)}/>`).join(''),lw:'KABOOM!',wp:[230,40]}),
+
+mk({key:'stone',name:'The princess’s stone curse',peril:'A wicked spell is turning the princess to stone, starting at her toes!',
+ win:'{hero} smashes the cursed hourglass. The spell breaks and the princess does a happy twirl.',
+ lose:'Too late... the princess turned completely to stone. Now she’s a garden statue, and pigeons love her.',
+ soft:'{hero} broke the curse just in time, but the princess’s feet are still stone. She has to hop everywhere.',
+ au:['spooky',[['crack',.3]],['smash','chime'],['crack','sad'],['crack']],
+ bg:()=>bg('#b8a8d8','#e0d8f0')+`<rect x="0" y="40" width="70" height="128" fill="#9a90b0" ${K}/><path d="M0 40v-12h14v12h14v-12h14v12h14v-12h14v12" fill="#9a90b0" stroke="#111" stroke-width="2"/><rect y="168" width="320" height="32" fill="#7a7090"/><g transform="translate(250 130)"><path d="M-14-30h28l-14 22 14 22h-28l14-22z" fill="#e8f4ff" opacity=".7" ${K}/><path d="M-8-26h16l-8 14z" fill="#e8c46a"/><path d="M-8 12h16l-8-6z" fill="#e8c46a"/></g>`,
+ v:m=>`<clipPath id="pc"><rect x="130" y="80" width="60" height="100"/></clipPath>${person(160,150,1,m,{shirt:'#ff7aa8',pants:'#ff7aa8',hair:'#ffd23f',extra:'<path d="M-14 0l-6 18h40l-6-18z" fill="#ff7aa8" stroke="#111" stroke-width="1.5"/><path d="M-8-42l3-7 5 5 5-5 3 7z" fill="#ffd23f" stroke="#111" stroke-width="1.5"/>'})}<rect id="stn" x="130" y="${m==='grumpy'?160:m==='lose'?60:180}" width="60" height="120" fill="#9a9aa4" opacity=".92" clip-path="url(#pc)"/>`,
+ t:'',dyn:(p,g)=>g('stn').setAttribute('y',(180-p*120).toFixed(1)),
+ tw:`<g class="pop"><path d="M240 160l6-10 8 10zM256 162l4-8 6 8z" fill="#e8f4ff" ${st(1.5)}/></g>`,hero:[230,128,.46],ww:'CURSE BROKEN!',sw:'HOP HOP!',sm:'grumpy',
+ tl:'',vl:`<rect x="128" y="94" width="64" height="76" fill="#9a9aa4"/><circle cx="160" cy="120" r="12" fill="#9a9aa4" ${K}/><path d="M140 168h40" stroke="#111" stroke-width="2"/><g transform="translate(166 98)">${pigeon}</g>`,lw:'ROCK SOLID!'}),
+
+mk({key:'shrink',vsoft:m=>kidP(240,160,.5,m),name:'The shrink ray',peril:'A mad scientist is zapping a kid with a shrink ray, and he’s getting smaller and smaller!',
+ win:'{hero} bounces the ray back with a mirror. Now the mad scientist is the size of a jellybean!',
+ lose:'Too late... the kid is the size of a peanut now. The cat thinks he’s a toy.',
+ soft:'{hero} stopped the ray just in time, but the kid is still only half as tall as before.',
+ au:[null,[['laser',1.5,0,1]],['laser','chime'],['laser','meow'],['boing']],
+ bg:()=>B.room('#d8e8f0','#b8d0e0','#8a9aaa')+`<rect x="10" y="40" width="40" height="128" fill="#9aa3ad" ${K}/>${[60,80,100,120].map((y,i)=>`<circle cx="30" cy="${y}" r="4" fill="${['#ef2b2d','#2bb673','#ffd23f','#3d8bfd'][i]}"/>`).join('')}`+person(80,150,.9,'happy',{shirt:'#fff',pants:'#555',hair:'#ddd',extra:'<path d="M14-14h22" stroke="#555" stroke-width="7"/><path d="M36-18h10v8h-10z" fill="#ef2b2d" stroke="#111" stroke-width="1.5"/>'}),
+ v:()=>`<g class="tw"><path d="M126 132L200 130" stroke="#b05fd6" stroke-width="6" stroke-dasharray="6 4"/></g>`,t:kidP(0,0,.9,'scared'),from:[220,150,1],to:[220,166,.25],
+ tw:`<g transform="translate(80 166) scale(.2)">${person(0,0,1,'scared',{shirt:'#fff'})}</g>`,vs:m=>kidP(240,150,.9,m),hero:[170,128,.44],ww:'ZAP BACK!',sw:'HALF SIZE!',
+ ts:'',
+ tl:`<g transform="translate(220 166) scale(.25)">${kidP(0,0,1,'scared')}</g>`+catLow(150,'happy'),lw:'TINY!',wp:[240,50]}),
+
+mk({key:'eraser',name:'The giant eraser',peril:'A giant pencil eraser is rubbing out a drawing of a kid, and he’s fading away!',
+ win:'{hero} grabs the pencil and draws the kid a cape. Now there are TWO heroes on the page!',
+ lose:'Too late... SCRUB SCRUB! The kid got erased completely. Only his sneakers are left.',
+ soft:'{hero} saved the drawing just in time, but the kid is missing one ear now.',
+ au:[null,[['rustle',1.5]],['tada'],['rustle','sad'],['rustle']],
+ bg:()=>bg('#fffdf4','#fff8e0')+`<g stroke="#a8c8f0" stroke-width="1.2">${[30,50,70,90,110,130,150,170,190].map(y=>`<path d="M0 ${y}h320"/>`).join('')}</g><path d="M40 0v200" stroke="#ff9aa2" stroke-width="2"/>`,
+ v:m=>`<g id="kd" opacity="${m==='grumpy'?.8:1}">${person(170,150,1,m,{shirt:'#fff',pants:'#fff',skin:'#fff',hair:'#fff'})}</g>`,
+ t:`<g class="saw"><rect x="-26" y="-60" width="52" height="34" rx="4" fill="#ff9aa2" ${K}/><rect x="-26" y="-90" width="52" height="30" fill="#d4d4d4" ${st(2)}/><rect x="-26" y="-180" width="52" height="90" fill="#ffd23f" ${st(2)}/></g>`,from:[80,60],to:[170,150],
+ dyn:(p,g)=>g('kd').setAttribute('opacity',(1-p*.85).toFixed(2)),
+ tw:`<path d="M250 40l-40 80" stroke="#ffd23f" stroke-width="10"/><path d="M210 120l-4 10 8-4z" fill="#333"/>`,vs:m=>person(170,150,1,m,{shirt:'#fff',pants:'#fff',skin:'#fff',hair:'#fff',extra:'<path d="M-10-18q-10 30 0 34h20q10-4 0-34z" fill="#ef2b2d" opacity=".8" stroke="#111"/>'}),hero:[250,128,.44],ww:'REDRAWN!',sw:'MISSING EAR!',
+ tl:`<g transform="translate(170 150)"><ellipse cx="-6" cy="17" rx="5" ry="3" fill="#222"/><ellipse cx="6" cy="17" rx="5" ry="3" fill="#222"/></g><g class="pop">${[[150,160],[180,150],[200,166],[140,140]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="3" fill="#ff9aa2"/>`).join('')}</g>`,lw:'SCRUB SCRUB!'}),
+
+mk({key:'clones',keepV:'scared',name:'The teacher clone machine',peril:'The science teacher fell into a clone machine, and it’s spitting out more and more teachers!',
+ win:'{hero} unplugs the machine. Just one teacher, and she cancels the pop quiz!',
+ lose:'Too late... now there are 500 teachers. And 5,000 pop quizzes.',
+ soft:'{hero} unplugged it just in time, but there are still two teachers. Double homework!',
+ au:['whirr',[['beep',1.5,0,1]],['powerdown','cheer'],['beep','sad'],['beep']],
+ bg:()=>B.room('#e0f0e0','#c0e0c0','#8a9a7a')+`<rect x="10" y="60" width="70" height="108" rx="6" fill="#9aa3ad" ${K}/><circle cx="45" cy="90" r="12" fill="#bfe9ff" ${st(2)}/><g class="tw"><circle cx="30" cy="130" r="4" fill="#ef2b2d"/><circle cx="60" cy="130" r="4" fill="#2bb673"/></g><rect x="80" y="150" width="160" height="10" fill="#555"/>`,
+ v:m=>[240,270,300].map(x=>kidP(x,156,.55,m)).join(''),
+ t:[0,1,2,3,4].map(i=>`<g id="c${i}" opacity="0">${person(100+i*28,148,.7,'happy',{shirt:'#b05fd6',hair:'#5a3a1a'})}</g>`).join(''),
+ dyn:(p,g)=>[0,1,2,3,4].forEach(i=>g('c'+i).setAttribute('opacity',p>i/5?1:0)),
+ tw:person(120,148,.7,'happy',{shirt:'#b05fd6',hair:'#5a3a1a'}),ts:person(120,148,.7,'happy',{shirt:'#b05fd6',hair:'#5a3a1a'})+person(150,148,.7,'happy',{shirt:'#b05fd6',hair:'#5a3a1a'}),hero:[200,122,.42],ww:'UNPLUGGED!',sw:'DOUBLE!',
+ tl:[0,1,2,3,4,5,6].map(i=>person(90+i*24,148-(i%2)*10,.65,'happy',{shirt:'#b05fd6',hair:'#5a3a1a',extra:'<rect x="10" y="-16" width="10" height="12" fill="#fff" stroke="#111"/>'})).join(''),lw:'POP QUIZ!',wp:[200,40]}),
+
+mk({key:'avalanche',name:'Avalanche!',peril:'An avalanche is roaring down the mountain toward a skier!',
+ win:'{hero} stops the avalanche with a giant snow shovel. The skier swooshes away.',
+ lose:'Too late... WHUMP! The skier got frozen like a popsicle. He’ll thaw out in the spring.',
+ soft:'{hero} blocked the avalanche just in time, but now he’s buried up to his nose.',
+ au:['rumble',[],['thump','tada'],['thump','brr'],['brr']],
+ bg:()=>bg('#bfe3ff','#f2fbff')+`<path d="M0 30L320 180V200H0z" fill="#fff"/><path d="M0 30L320 180" stroke="#cfe3f5" stroke-width="3"/><path d="M200 20l40-60 40 60z" fill="#e8f2fa" ${st(1.5)}/>`,
+ v:m=>`<g transform="translate(250 150) rotate(26)">${person(0,-4,.75,m,{shirt:'#ef2b2d',hair:'#222'})}<path d="M-24 12h48M-20 16h48" stroke="#3d5afe" stroke-width="3"/></g>`,
+ t:`<path d="M-80 30q10-50 50-60q40-20 70 10q30 20 20 50z" fill="#f4faff" ${K}/><g class="tw"><circle cx="20" cy="-30" r="8" fill="#fff"/><circle cx="40" cy="-10" r="6" fill="#fff"/></g>`,from:[0,40],to:[180,118],
+ tw:`<path d="M140 100q20-30 40 0v40h-40z" fill="#fff" ${K}/>`,hero:[160,100,.42],ww:'SNOW WAY!',sw:'BRRR!',ts:'',mark:`<path d="M130 120q30-40 60 0z" fill="#fff" ${K}/>`,
+ tl:`<path d="M100 180q60-80 220-40V200H100z" fill="#f4faff" ${K}/><rect x="226" y="110" width="50" height="56" rx="4" fill="#bfe9ff" opacity=".8" ${K}/>`+person(250,150,.7,'scared',{shirt:'#ef2b2d',hair:'#222'}),lw:'WHUMP!',wp:[110,60]}),
+
+mk({key:'tsunami',name:'Giant wave vs. the surfer',peril:'A giant wave is rising behind a surfer, and it keeps getting bigger!',
+ win:'{hero} slices the wave in half. The surfer rides right through the middle. Cowabunga!',
+ lose:'Too late... WIPEOUT! The wave tossed the surfer to the top of a palm tree. He’s wearing seaweed now.',
+ soft:'{hero} split the wave just in time, but swallowed about a gallon of seawater.',
+ au:['sea',[],['whoosh','cheer'],['splash'],['splash']],
+ bg:()=>B.sea()+`<path d="M240 120q30-10 80 0v80h-80z" fill="#f3d58a"/><path d="M290 120q-4-50 6-70" stroke="#8b5a2b" stroke-width="6" fill="none"/><path d="M296 50q-24-2-30 12M296 50q24-4 28 10M296 50q-4-20-22-20" stroke="#2e8b57" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+ v:m=>`<g transform="translate(180 128)"><ellipse rx="26" ry="5" fill="#ff7aa8" ${K}/>${person(0,-6,.75,m,{shirt:'#2bb6a3',hair:'#ffd23f'})}</g>`,
+ t:`<path d="M-90 0q0-90 70-100q40-6 50 20q-30-10-40 20q-6 30 30 60z" fill="#2a72c4" ${K}/><path d="M-20-100q40-6 50 20q-20-4-30 4" fill="#fff" opacity=".9"/>`,from:[100,140,.3],to:[150,140,1.1],behind:true,
+ tw:waves(130),vs:m=>`<g transform="translate(220 128)"><ellipse rx="26" ry="5" fill="#ff7aa8" ${K}/>${person(0,-6,.75,m,{shirt:'#2bb6a3',hair:'#ffd23f'})}</g>`,hero:[130,96,.42],ww:'COWABUNGA!',sw:'GLUG!',
+ tl:waves(130)+`<g transform="translate(296 66) scale(.6)">${person(0,0,1,'scared',{shirt:'#2bb6a3',hair:'#ffd23f',noLegs:1})}</g><path d="M280 70q10 10 30 0" stroke="#2e8b57" stroke-width="4" fill="none"/>`,lw:'WIPEOUT!'}),
+
+mk({key:'kite',name:'Kid carried off by a kite',peril:'A huge gust of wind caught a kite, and now it’s lifting the kid into the stormy sky!',
+ win:'{hero} grabs the kid by the sneakers and floats him back down. The kite keeps flying.',
+ lose:'Too late... WHOOSH! The kite carried the kid all the way to Canada. He sent a postcard.',
+ soft:'{hero} caught the kid just in time, but the kite string tied the hero up like a present.',
+ au:['wind',[],['tada'],['whoosh'],['rustle']],
+ bg:()=>bg('#8a94a6','#d8e0ea')+`<g fill="#6b7590"><ellipse cx="240" cy="20" rx="90" ry="22"/><ellipse cx="100" cy="10" rx="70" ry="16"/></g><rect y="168" width="320" height="32" fill="#7cc966"/>`,
+ v:()=>'',t:`<path d="M30-80l20 26-20 26-20-26z" fill="#ef2b2d" ${K}/><path d="M30-54l2 10M30-28q-4 10 0 20" stroke="#111" stroke-width="1.5" fill="none"/><path d="M30-28L0-10" stroke="#555" stroke-width="1.5"/>${kidP(0,8,.75,'scared',{shirt:'#3d8bfd'})}`,from:[120,150],to:[230,60],
+ vs:m=>kidP(150,150,.75,m,{shirt:'#3d8bfd'}),hero:[200,128,.46],ww:'GOTCHA!',sw:'TIED UP!',mark:'<path d="M184 100l36 20M184 116l36-20" stroke="#555" stroke-width="2"/>',
+ tl:`<g transform="translate(290 20) scale(.35)"><path d="M30-80l20 26-20 26-20-26z" fill="#ef2b2d"/>${kidP(0,8,.75,'scared',{shirt:'#3d8bfd'})}</g>`,lw:'WHOOSH!',wp:[150,100]}),
+
+mk({key:'santa',name:'Santa stuck in the chimney',peril:'Santa is stuck in the chimney, and someone just lit a fire in the fireplace!',
+ win:'{hero} smothers the fire with a snowball and pulls Santa out. Ho ho ho!',
+ lose:'Too late... Santa got smoked like a sausage. He’s too cranky to deliver presents this year.',
+ soft:'{hero} put out the fire just in time, but Santa’s beard got a little crispy.',
+ au:['fire',[['hohoho',.25],['crack',.4]],['hohoho','tada'],['cough','sad'],['hohoho']],
+ bg:()=>B.room('#7a3a2a','#5a2a1a','#6b4226')+`<g stroke="#5a2414" stroke-width="2">${[20,44,68,92,116,140].map(y=>`<path d="M0 ${y}h320"/>`).join('')}</g><rect x="110" y="0" width="100" height="168" fill="#8a3a2a" ${K}/><rect x="130" y="110" width="60" height="58" fill="#1a0f0a" ${K}/><rect x="100" y="100" width="120" height="12" fill="#c98b4f" ${K}/>${[120,190].map(x=>`<path d="M${x} 112v20" stroke="#ef2b2d" stroke-width="5"/><ellipse cx="${x}" cy="136" rx="7" ry="9" fill="#ef2b2d" ${st(1.5)}/>`).join('')}`,
+ v:m=>`<path d="M152 0v80M168 0v80" stroke="#d32f2f" stroke-width="10"/><path d="M146 80h14v10h-14zM162 80h14v10h-14z" fill="#222"/><g class="tw"><text x="182" y="40" font-family="Bangers,Impact,sans-serif" font-size="13" fill="#fff">HELP!</text></g>`,
+ t:`<g class="tw"><path d="M-24 0q4-24 12-8q4-20 12 0q4-24 12-6q6-14 12 14z" fill="#ff6a00"/><path d="M-12 0q4-12 8-2q4-10 8 2z" fill="#ffd23f"/></g>`,from:[160,166,.6],to:[160,166,1.8],
+ tw:`<ellipse cx="160" cy="162" rx="20" ry="6" fill="#fff" ${st(1.5)}/>`,vs:m=>`<g transform="translate(250 150)">${santa(m)}</g>`,hero:[70,128,.46],ww:'HO HO HO!',sw:'CRISPY BEARD!',sm:'happy',mark:'<g transform="translate(250 150)"><circle cx="-4" cy="-18" r="3" fill="#333"/><circle cx="4" cy="-16" r="3" fill="#333"/></g>',
+ tl:`<path d="M152 0v80M168 0v80" stroke="#333" stroke-width="10"/><g class="bob"><circle cx="150" cy="40" r="12" fill="#555"/><circle cx="170" cy="24" r="14" fill="#666"/></g><g transform="translate(160 166) scale(1.8)"><path d="M-24 0q4-24 12-8q4-20 12 0q4-24 12-6q6-14 12 14z" fill="#ff6a00"/></g>`,lw:'TOASTY!',wp:[250,60]}),
+
+mk({key:'reindeer',name:'Reindeer on thin ice',peril:'One of Santa’s reindeer is standing on a frozen pond, and the ice is cracking!',
+ win:'{hero} lifts the reindeer to safety. Jingle jingle!',
+ lose:'Too late... CRACK! The reindeer fell through the ice. Santa needs a new reindeer this year.',
+ soft:'{hero} saved the reindeer just in time, but fell in the pond himself. Icicles everywhere.',
+ au:['wind',[['crack',.4]],['jingle'],['crack','splash'],['brr']],
+ bg:()=>B.snow()+`<ellipse cx="160" cy="166" rx="120" ry="20" fill="#bfe6ff" ${st(2)}/>`,
+ v:m=>reindeer(160,146,1,m)+`<path id="ice" d="M160 166l-20 6-14-4-20 8M160 166l18 8 16-4 22 8M160 166l4-12" stroke="#4a8ac0" stroke-width="2" fill="none" stroke-dasharray="120" stroke-dashoffset="120"/>`,
+ t:'',dyn:(p,g)=>g('ice').setAttribute('stroke-dashoffset',(120*(1-p)).toFixed(0)),
+ vs:m=>reindeer(60,146,.9,m),hero:[200,128,.46],ww:'JINGLE!',sw:'BRRR!',mark:'<path d="M196 92l2 8M204 92l-1 7" stroke="#bfe9ff" stroke-width="3"/>',
+ tl:`<ellipse cx="160" cy="168" rx="34" ry="8" fill="#1d4f8a" ${K}/><path d="M156 160l-6-14-6 4M164 160l6-14 6 4" stroke="#6b4226" stroke-width="3" fill="none"/>`+bubbles(160,150),lw:'CRACK!'}),
+
+mk({key:'gingy',vsoft:m=>`<g transform="translate(100 140)">${gingy(m,0)}</g>`,name:'Gingerbread man dunk',peril:'A giant hand is lowering a gingerbread man into a glass of milk!',
+ win:'{hero} snatches the gingerbread man away. Run, run, as fast as you can!',
+ lose:'Too late... SOGGY! The gingerbread man dissolved into milk-flavored cookie mush.',
+ soft:'{hero} saved the gingerbread man just in time, but somebody already bit off his leg.',
+ au:[null,[['drip',.3]],['tada'],['gloop'],['chomp']],
+ bg:()=>B.room('#fff4e0','#ffe0b2','#a0652d')+`<path d="M180 168l-8-80h76l-8 80z" fill="#e8f4ff" opacity=".9" ${K}/><path d="M174 104h72l-6 64h-60z" fill="#fff"/><ellipse cx="210" cy="104" rx="36" ry="5" fill="#f4f4f4" ${st(1.5)}/>`,
+ v:()=>'',t:`<path d="M0-30v-70M-14-30h28q4-10-4-14h-20q-8 4-4 14z" stroke="#f1c27d" stroke-width="14" stroke-linecap="round"/><g transform="translate(0 0)">${gingy('scared')}</g>`,from:[210,20],to:[210,90],
+ vs:m=>`<g transform="translate(100 140)">${gingy(m)}</g>`,hero:[60,128,.46],ww:'RUN RUN!',sw:'MY LEG!',
+ ts:'',mark:'',
+ tl:`<g class="bob"><circle cx="200" cy="108" r="4" fill="#c4762f"/><circle cx="218" cy="110" r="3" fill="#c4762f"/></g>`,lw:'SOGGY!',wp:[100,50]}),
+
+mk({key:'crusher',name:'Knight vs. the junkyard magnet',peril:'A giant junkyard magnet is dragging a knight in armor toward the car crusher!',
+ win:'{hero} cuts the magnet’s cable. The knight bows and calls him “Sir Hero.” Huzzah!',
+ lose:'Too late... CRUNCH! The knight got squished into a shiny metal cube. He’s a paperweight now.',
+ soft:'{hero} pulled the knight free just in time, but his armor is dented like an old soda can.',
+ au:['whirr',[['metal',.5]],['click','cheer'],['crash'],['metal']],
+ bg:()=>bg('#d8c8a8','#f0e4c8')+`<rect y="168" width="320" height="32" fill="#8a7a60"/><path d="M0 168l20-30 30 14 24-24 30 40z" fill="#9aa3ad" ${st(1.5)}/><path d="M60 0v40" stroke="#555" stroke-width="3"/><path d="M40 40h40v16a20 20 0 0 1-40 0z" fill="#ef2b2d" ${K}/><path d="M40 52h10M70 52h10" stroke="#fff" stroke-width="4"/><rect x="220" y="96" width="96" height="72" fill="#555" ${K}/><rect id="cl" x="226" y="104" width="10" height="60" fill="#9aa3ad" ${st(1.5)}/><rect id="cr" x="300" y="104" width="10" height="60" fill="#9aa3ad" ${st(1.5)}/>`,
+ v:()=>'',t:knight('scared'),from:[70,140],to:[262,150],dyn:(p,g)=>{g('cl').setAttribute('x',(226+p*20).toFixed(1));g('cr').setAttribute('x',(300-p*20).toFixed(1))},
+ vs:m=>`<g transform="translate(150 150)">${knight(m)}</g>`,hero:[100,128,.46],ww:'HUZZAH!',sw:'DENTED!',sm:'happy',
+ tl:`<rect x="246" y="140" width="40" height="28" fill="#b5bec9" ${K}/><path d="M266 140q2-14 12-14" stroke="#ef2b2d" stroke-width="5" fill="none"/>`,lw:'CRUNCH!'}),
+
+mk({key:'garbage',name:'Teddy bear in the garbage truck',peril:'A teddy bear fell into the garbage truck, and the crusher is coming down!',
+ win:'{hero} pulls out the teddy just in time. A little kid gets the biggest hug ever.',
+ lose:'Too late... SQUASH! The teddy got squished flat as a pancake. He’s a teddy rug now.',
+ soft:'{hero} saved the teddy just in time, but he lost one button eye.',
+ au:['engine',[['metal',.4]],['tada'],['crash','sad'],['pop']],
+ bg:()=>B.day('#888')+`<rect x="60" y="80" width="200" height="88" rx="6" fill="#2bb673" ${K}/><rect x="240" y="96" width="60" height="72" rx="4" fill="#2bb673" ${K}/><rect x="252" y="104" width="36" height="24" fill="#bfe9ff" ${st(1.5)}/><rect x="70" y="100" width="70" height="60" fill="#1a1a1a" ${K}/><circle cx="100" cy="168" r="14" fill="#333" ${K}/><circle cx="270" cy="168" r="14" fill="#333" ${K}/>`,
+ v:m=>`<g transform="translate(104 140)">${teddy(m)}</g>`,t:`<rect x="70" y="0" width="70" height="20" fill="#9aa3ad" ${K}/>`,from:[0,80],to:[0,118],
+ vs:m=>`<g transform="translate(40 150) scale(.8)">${teddy(m)}</g>`+kidP(60,156,.6,'happy'),hero:[190,60,.36],ww:'TEDDY SAVED!',sw:'ONE EYE!',
+ tl:`<rect x="70" y="138" width="70" height="20" fill="#9aa3ad" ${K}/><g transform="translate(104 162)">${teddy('scared',1)}</g>`,lw:'SQUASH!',wp:[210,50]}),
+
+mk({key:'blender',name:'Gummy bear vs. the blender',peril:'A gummy bear is slipping down the side of a blender that’s whirring away!',
+ win:'{hero} hits the OFF button and fishes out the gummy bear. Yummy... I mean, phew!',
+ lose:'Too late... WHIRRR! The gummy bear became a rainbow smoothie.',
+ soft:'{hero} saved the gummy bear just in time, but now it’s a little bit squished.',
+ au:['whirr',[['squeak',.4]],['click','tada'],['slurp'],['squeak']],
+ bg:()=>B.room('#e8fff4','#c8f0e0','#bfa080')+`<rect y="130" width="320" height="38" fill="#e8e8e8" ${st(1.5)}/><path d="M130 130l-6-90h72l-6 90z" fill="#e8f6ff" opacity=".7" ${K}/><rect x="120" y="130" width="80" height="34" rx="6" fill="#3d8bfd" ${K}/><circle cx="160" cy="148" r="6" fill="#ef2b2d" ${st(1.5)}/><g transform="translate(160 122)"><g class="spin" style="animation-duration:.3s"><path d="M-18 0h36M0-6v12" stroke="#9aa3ad" stroke-width="4"/></g></g>`,
+ v:()=>'',t:gummy('scared'),from:[194,44,1,30],to:[164,108,1,10],
+ vs:m=>`<g transform="translate(250 120)">${gummy(m)}</g>`,hero:[70,128,.46],ww:'GUMMY SAVED!',sw:'SQUISHED!',ts:'',
+ tl:`<path d="M134 128l-4-60h60l-4 60z" fill="#ff7aa8" opacity=".8"/><path d="M134 90h56M134 108h56" stroke="#ffd23f" stroke-width="5" opacity=".7"/>`,lw:'WHIRRR!',wp:[250,50]}),
+
+mk({key:'beartent',name:'Bear at the campsite',peril:'A hungry bear is sniffing its way toward a tent where a camper is fast asleep!',
+ win:'{hero} hands the bear a bag of marshmallows. The bear toasts them by the fire. S’mores for everyone!',
+ lose:'Too late... ROAR! The bear took the tent and the sleeping bag. The camper is up a tree in his underwear.',
+ soft:'{hero} distracted the bear just in time, but it gave him a big, sticky bear hug.',
+ au:['wind',[['sniff',.5],['growl',.3,.4],['snore',.3]],['tada'],['roar'],['growl']],
+ bg:()=>B.night('#24402a')+`<path d="M20 168l20-50 20 50zM60 168l16-40 16 40z" fill="#16301e"/><path d="M270 168l-14-14 28 0z" fill="#ff8a00"/><g class="tw"><path d="M262 160q8-16 16 0" fill="#ffd23f"/></g>`,
+ v:m=>`<path d="M180 168l40-60 40 60z" fill="#ff8a00" ${K}/><path d="M220 108v60" stroke="#111" stroke-width="2"/>${m==='scared'?'<g class="tw"><text x="236" y="104" font-family="Bangers,Impact,sans-serif" font-size="14" fill="#ccc">Zzz</text></g>':''}`,
+ t:bear,from:[20,144],to:[110,144],
+ vs:m=>`<path d="M180 168l40-60 40 60z" fill="#ff8a00" ${K}/>`+kidP(230,156,.6,m,{shirt:'#2bb673'}),tw:`<g transform="translate(60 144) scale(.8)">${bear}</g><path d="M110 116l14-10" stroke="#8b5a2b" stroke-width="3"/><circle cx="126" cy="104" r="5" fill="#fff" ${st(1.5)}/>`,hero:[150,128,.44],ww:'S’MORES!',sw:'BEAR HUG!',
+ tl:`<g transform="translate(200 144)">${bear}</g><path d="M30 168V60" stroke="#5a3a1a" stroke-width="10"/><circle cx="30" cy="50" r="30" fill="#16301e"/>`+person(34,70,.6,'scared',{shirt:'#fff',pants:'#f1c27d'}),lw:'ROAR!',wp:[150,50]}),
+
+mk({key:'hippo',name:'Hungry hippo vs. the zookeeper',peril:'The zookeeper slipped on a banana peel and is sliding right into the hippo’s open mouth!',
+ win:'{hero} wedges a log in the hippo’s mouth. The zookeeper climbs out. Say “ahh!”',
+ lose:'Too late... GULP! The hippo swallowed the zookeeper. Only his boots are sticking out.',
+ soft:'{hero} caught the zookeeper just in time, but he’s covered in hippo slobber.',
+ au:['water',[['gulp',.3]],['thump','tada'],['gulp'],['splat']],
+ bg:()=>B.day('#c9b18a')+`<rect y="150" width="200" height="50" fill="#5a9a8a"/>`+waves(156,'#4a8a7a'),
+ v:()=>hippo(true),t:person(0,0,.8,'scared',{shirt:'#7a8a3a',pants:'#5a6a2a',extra:capHat}),from:[260,140,1,0],to:[180,130,1,-40],
+ tw:hippo(false)+`<path d="M130 120l30-6" stroke="#8b5a2b" stroke-width="7"/>`,vs:m=>person(260,150,.8,m,{shirt:'#7a8a3a',pants:'#5a6a2a',extra:capHat}),hero:[210,128,.44],ww:'SAY AHH!',sw:'SLOBBER!',ts:hippo(false),mark:drops(256,104),
+ tl:hippo(false)+`<path d="M170 128l12-4M170 136l12 2" stroke="#5a6a2a" stroke-width="6"/><ellipse cx="184" cy="122" rx="5" ry="3" fill="#222"/><ellipse cx="184" cy="138" rx="5" ry="3" fill="#222"/>`,lw:'GULP!',wp:[230,50]}),
+
+mk({key:'elevator',name:'Cat in the falling elevator',peril:'The elevator cable is snapping, and there’s a cat inside!',
+ win:'{hero} grabs the cable and lifts the elevator back up. Ding! Top floor!',
+ lose:'Too late... CRASH! The elevator hit the basement. The cat used up one of its nine lives. Eight left!',
+ soft:'{hero} caught the elevator just in time, but the cat’s fur is sticking straight up.',
+ au:[null,[['creak',.5],['meow',.3]],['ding','purr'],['crash','meow'],['meow']],
+ bg:()=>bg('#d8d8e0','#b8b8c8')+`<rect x="110" y="0" width="100" height="200" fill="#3a3a4a" ${K}/>${[20,80,140].map((y,i)=>`<text x="230" y="${y+20}" font-family="Bangers,Impact,sans-serif" font-size="18" fill="#555">${3-i}</text>`).join('')}<path id="cb" d="M160 0v30" stroke="#888" stroke-width="3"/>`,
+ v:()=>'',t:`<rect x="-36" y="0" width="72" height="56" fill="#c0c8d0" ${K}/><path d="M0 0v56" stroke="#111" stroke-width="2"/><g class="wob">${kitten(0,34,.9,'scared')}</g>`,from:[160,30],to:[160,140],
+ dyn:(p,g)=>g('cb').setAttribute('d',`M160 0v${(30+p*110).toFixed(0)}`),
+ vs:m=>`<path d="M160 0v24" stroke="#888" stroke-width="3"/><rect x="124" y="24" width="72" height="56" fill="#c0c8d0" ${K}/>`+kitten(160,58,.9,m),hero:[70,128,.46],ww:'DING!',sw:'POOF!',mark:'<path d="M150 40l-4-8M160 38v-10M170 40l4-8" stroke="#f4a340" stroke-width="3"/>',
+ tl:`<rect x="124" y="148" width="72" height="50" fill="#c0c8d0" ${K} transform="rotate(4 160 170)"/>`+kitten(160,180,.9,'grumpy')+`<g class="bob"><circle cx="130" cy="140" r="12" fill="#aaa"/><circle cx="190" cy="136" r="14" fill="#bbb"/></g>`,lw:'CRASH!',wp:[70,60]}),
+
+mk({key:'tightrope',vsoft:()=>'',name:'Tightrope in the wind',peril:'A tightrope walker is high above the street, and the wind is blowing harder and harder!',
+ win:'{hero} blocks the wind with his cape. The walker makes it across and takes a bow. Bravo!',
+ lose:'Too late... the walker fell right into a dumpster. He’s fine, but he smells like old tuna.',
+ soft:'{hero} steadied him just in time, but the walker is now hanging upside down from the rope.',
+ au:['wind',[['creak',.3]],['cheer'],['thump','sad'],['boing']],
+ bg:()=>bg('#9fd8ff','#e6f7ff')+`<rect x="0" y="40" width="50" height="160" fill="#c0392b" ${K}/><rect x="270" y="40" width="50" height="160" fill="#3d5afe" ${K}/><path d="M50 60h220" stroke="#555" stroke-width="2"/><rect x="130" y="176" width="60" height="24" fill="#2bb673" ${K}/><g class="tw"><path d="M60 100q20-4 40 0M80 130q20-4 40 0" stroke="#fff" stroke-width="3" fill="none"/></g>`,
+ v:()=>'',t:`<path d="M-40 0h80" stroke="#8b5a2b" stroke-width="3"/>${person(0,0,.8,'scared',{shirt:'#ef2b2d',pants:'#fff',hair:'#222'})}`,from:[160,46,1,0],to:[160,46,1,40],
+ vs:m=>person(290,46,.7,m,{shirt:'#ef2b2d',pants:'#fff',hair:'#222'}),hero:[150,110,.42],ww:'BRAVO!',sw:'UPSIDE DOWN!',ts:`<g transform="translate(160 90) rotate(180)">${person(0,0,.8,'scared',{shirt:'#ef2b2d',pants:'#fff',hair:'#222'})}</g>`,
+ tl:person(160,176,.7,'grumpy',{shirt:'#ef2b2d',pants:'#fff',hair:'#222',noLegs:1})+`<rect x="130" y="176" width="60" height="24" fill="#2bb673" ${K}/><g class="tw"><path d="M146 160q-4-10 2-16M174 160q4-10-2-16" stroke="#7ed957" stroke-width="2.5" fill="none"/></g>`,lw:'KER-THUNK!',wp:[160,130]}),
+
+mk({key:'portal',name:'Dinosaur through the time portal',peril:'A time portal opened in the classroom wall, and a dinosaur is climbing through!',
+ win:'{hero} shoves the dinosaur back to the past and slams the portal shut. Class dismissed!',
+ lose:'Too late... RAWR! The dinosaur ate the homework AND the teacher. Class is now taught by a velociraptor.',
+ soft:'{hero} pushed the dinosaur back just in time, but it stole his lunchbox.',
+ au:['ufo',[['roar',.25],['warble',.4]],['zoop','cheer'],['roar'],['roar']],
+ bg:()=>B.room('#f0e8d0','#e0d4b0','#a0652d')+`<rect x="200" y="30" width="110" height="60" fill="#2e5a3e" ${K}/><text x="255" y="66" font-family="Nunito,sans-serif" font-weight="800" font-size="14" fill="#fff" text-anchor="middle">2+2=?</text><g transform="translate(70 90)"><g class="spin" style="animation-duration:2s"><ellipse rx="50" ry="64" fill="none" stroke="#b05fd6" stroke-width="6" stroke-dasharray="20 10"/></g><ellipse rx="42" ry="56" fill="#3a1a6a"/></g>`,
+ v:m=>person(240,150,.85,m,{shirt:'#b05fd6',hair:'#5a3a1a'})+kidP(290,156,.55,m),
+ t:`<path d="M0 0q10-30 40-26q20 4 18 20h-20l2 10-24 4z" fill="#7ed957" ${K}/><circle cx="24" cy="-18" r="3.5" fill="#fff" ${st(1.2)}/><circle cx="25" cy="-18" r="1.8" fill="#111"/><path d="M38-6h18M42-6l2 4M50-6l2 4" stroke="#fff" stroke-width="1.8"/>`,from:[40,100,.6],to:[150,104,1.4],
+ tw:`<g transform="translate(70 90) scale(.4)"><ellipse rx="42" ry="56" fill="#3a1a6a"/></g>`,hero:[140,128,.46],ww:'CLASS DISMISSED!',sw:'MY LUNCH!',
+ tl:`<g transform="translate(220 150)"><path d="M-30 0q-10-60 30-70q30 0 34 26q20-2 22 12h-40v32z" fill="#7ed957" ${K}/><circle cx="12" cy="-54" r="4" fill="#fff" ${st(1.2)}/><path d="M-10 0h-30" stroke="#7ed957" stroke-width="8"/></g><rect x="246" y="108" width="12" height="16" fill="#fff" ${st(1)}/>`,lw:'RAWR!',wp:[160,40]}),
+
+mk({key:'moth',keepV:'lose',name:'Giant moth vs. Grandma’s sweater',peril:'A giant moth is fluttering toward Grandma, and moths LOVE to eat wool sweaters!',
+ win:'{hero} catches the moth in a giant jar. Grandma knits it a tiny scarf.',
+ lose:'Too late... NOM NOM! The moth ate Grandma’s sweater right off her. She’s sitting there in her polka-dot long johns.',
+ soft:'{hero} caught the moth just in time, but Grandma’s sweater has three big holes in it.',
+ au:[null,[['flybuzz',.5]],['pop','tada'],['chomp'],['chomp']],
+ bg:()=>B.room('#f8e0e8','#f0c8d4','#a0652d')+`<rect x="190" y="90" width="110" height="78" rx="16" fill="#8b4a6a" ${K}/><rect x="40" y="40" width="50" height="40" fill="#fff" ${K}/>`,
+ v:m=>person(240,140,.95,m,{shirt:m==='lose'?'#fff':'#e84393',pants:'#7a3a5a',hair:'#ddd',noLegs:1,extra:(m==='grumpy'?'<circle cx="-5" cy="-12" r="3" fill="#8b4a6a"/><circle cx="5" cy="-6" r="3" fill="#8b4a6a"/>':'')+'<circle cx="-4.5" cy="-32" r="3.8" fill="none" stroke="#111" stroke-width="1.3"/><circle cx="4.5" cy="-32" r="3.8" fill="none" stroke="#111" stroke-width="1.3"/><path d="M16-8l14-10M20-4l12-14" stroke="#ffd23f" stroke-width="2"/>'}),
+ t:moth,from:[40,60,.6],to:[210,100,1.1],
+ tw:`<g transform="translate(110 110)"><rect x="-26" y="-34" width="52" height="60" rx="8" fill="#e8f6ff" opacity=".6" ${K}/><g transform="scale(.5)">${moth}</g></g>`,hero:[160,128,.44],ww:'JARRED!',sw:'HOLEY!',
+ tl:`<g transform="translate(120 80) scale(1.2)">${moth}</g>`,vl:'<g>'+[[-6,-12],[6,-4],[-2,0],[8,-14]].map(([a,b])=>`<circle cx="${240+a}" cy="${140+b}" r="2.5" fill="#ef2b2d"/>`).join('')+'</g>',lw:'NOM NOM!',wp:[100,30]}),
+
+mk({key:'pigeon',keepV:'scared',name:'Pigeon over the wedding cake',peril:'A pigeon is flying over the wedding, lining up right above the cake... and the bride!',
+ win:'{hero} pops open a giant umbrella just in time. The wedding is saved!',
+ lose:'Too late... SPLAT! The pigeon pooped right on the cake. And the bride’s veil.',
+ soft:'{hero} blocked it just in time... with his head.',
+ au:[null,[['coo',.5]],['cheer'],['splat','sad'],['splat']],
+ bg:()=>B.day()+`<path d="M180 168v-70q40-30 80 0v70" fill="none" stroke="#fff" stroke-width="8"/><g fill="#ff9ec7">${[186,200,220,240,254].map((x,i)=>`<circle cx="${x}" cy="${100-Math.abs(2-i)*-6}" r="5"/>`).join('')}</g>`,
+ v:m=>person(196,150,.85,m,{shirt:'#fff',pants:'#fff',hair:'#ffd23f',extra:'<path d="M-12-40q-10 30 4 50" stroke="#fff" stroke-width="5" fill="none" opacity=".8"/>'})+person(244,150,.85,m,{shirt:'#222',pants:'#222',hair:'#5a3a1a'})+cake(130,150,.8),
+ t:pigeon,from:[-20,40],to:[134,58],
+ tw:`<path d="M90 90q50-40 100 0z" fill="#3d8bfd" ${K}/><path d="M140 60v40" stroke="#111" stroke-width="3"/><g transform="translate(260 40)">${pigeon}</g>`,hero:[90,128,.46],ww:'CAKE SAFE!',sw:'PLOP!',mark:'<path d="M84 94q6-6 12 0q-2 6-6 4q-4 2-6-4z" fill="#fff" stroke="#111" stroke-width="1.2"/>',
+ tl:`<g transform="translate(200 40)">${pigeon}</g><path d="M124 100q6-6 12 0q-2 6-6 4q-4 2-6-4zM190 104q6-6 12 0q-2 6-6 4q-4 2-6-4z" fill="#fff" ${st(1.2)}/>`,lw:'SPLAT!',wp:[100,40]}),
+
+mk({key:'golfer',keepV:'scared',name:'Golfer in a lightning storm',peril:'A storm cloud is drifting toward a golfer holding his metal club up high!',
+ win:'{hero} grabs the club just in time. The lightning hits a tree instead. Fore!',
+ lose:'Too late... ZAP! The golfer got zapped. His hair will never, ever lie flat again.',
+ soft:'{hero} saved the golfer just in time, but now HIS hair is sticking straight up.',
+ au:['storm',[['thunder',.15]],['thunder','tada'],['zap'],['zap']],
+ bg:()=>bg('#7d879a','#c8d0dc')+`<rect y="160" width="320" height="40" fill="#5cb85c"/><path d="M250 160v-30" stroke="#555" stroke-width="2"/><path d="M250 130l16 6-16 6z" fill="#ef2b2d"/><ellipse cx="250" cy="162" rx="6" ry="2" fill="#222"/>`,
+ v:m=>person(170,150,.9,m,{shirt:'#ffd23f',pants:'#3d5afe',extra:`<path d="M-11-38q0-10 11-10t11 10h6" fill="#fff" stroke="#111" stroke-width="1.5"/><path d="M18-30l6-34" stroke="#9aa3ad" stroke-width="3"/>`}),
+ t:stormCloud,from:[30,30],to:[170,40],
+ tw:`<g transform="translate(60 30)">${stormCloud}</g>`,hero:[230,128,.46],ww:'FORE!',sw:'FRIZZY!',mark:'<path d="M222 76l-4-12M230 74v-14M238 76l4-12" stroke="#5a3a1a" stroke-width="3"/>',
+ tl:`<g transform="translate(170 40)">${stormCloud}</g>`,vl:`<path d="M156 108l-8-16M164 104l-2-18M172 104l4-18M180 108l8-14" stroke="#222" stroke-width="3"/><circle cx="166" cy="120" r="12" fill="#333" opacity=".6"/>`,lw:'ZAP!',wp:[90,110]}),
+
+mk({key:'jellyfish',name:'Jellyfish swarm',peril:'A swarm of jellyfish is floating up toward a swimmer!',
+ win:'{hero} scoops the swimmer out of the water. The jellyfish just bob around, disappointed.',
+ lose:'Too late... ZING! ZING! ZING! The swimmer got stung 47 times. He looks like a tomato.',
+ soft:'{hero} rescued the swimmer just in time, but got stung on the bottom. Ouch!',
+ au:['under',[['blip',.6]],['whoosh','tada'],['zap'],['zap']],
+ bg:()=>bg('#2a9ad8','#0a4a7a')+`<rect y="0" width="320" height="40" fill="#8fd3ff"/>`+`<path d="M0 40q20-6 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0" stroke="#fff" stroke-width="2.5" fill="none"/>`,
+ v:m=>`<g transform="translate(170 46) rotate(-80)">${person(0,0,.8,m,{shirt:'#ef2b2d',hair:'#222'})}</g>`,
+ t:jelly(-40,0)+jelly(0,20)+jelly(40,4)+jelly(-20,40)+jelly(24,46),from:[170,200],to:[170,80],
+ vs:m=>person(250,150,.8,m,{shirt:'#ef2b2d',hair:'#222'}),hero:[190,110,.44],ww:'NO STING!',sw:'OUCH!',
+ tl:`<g transform="translate(170 80)">${jelly(-40,0)+jelly(0,20)+jelly(40,4)}</g>`,vl:`<g transform="translate(170 46) rotate(-80)">${person(0,0,.85,'scared',{shirt:'#ef2b2d',hair:'#222',skin:'#ff5a4a'})}</g>`,lw:'ZING!',wp:[96,150]}),
+
+mk({key:'sinkhole',name:'Sinkhole under the school',peril:'A giant sinkhole is opening up right under the school!',
+ win:'{hero} holds up the school with one hand while the crew fills the hole. Bell rings on time!',
+ lose:'Too late... FWOOMP! The school fell into the sinkhole. Classes are in the gym tent now.',
+ soft:'{hero} propped it up just in time, but now the school leans like a pizza tower.',
+ au:['rumble',[['crack',.4]],['thump','cheer'],['crash'],['creak']],
+ bg:()=>B.day('#9fdc8f'),
+ v:m=>`<g id="sch"><rect x="90" y="80" width="140" height="88" fill="#e8b46a" ${K}/><path d="M80 82l80-40 80 40z" fill="#c0392b" ${K}/>${[106,136,176,206].map(x=>`<rect x="${x}" y="100" width="16" height="16" fill="#bfe9ff" ${st(1.5)}/>`).join('')}<rect x="148" y="132" width="24" height="36" fill="#6b4226" ${st(1.5)}/><text x="160" y="74" font-family="Bangers,Impact,sans-serif" font-size="12" fill="#fff" text-anchor="middle">SCHOOL</text></g>`,
+ t:`<ellipse rx="70" ry="14" fill="#2a1a10" ${K}/>`,from:[160,172,.1],to:[160,172,1.4],behind:true,
+ vs:()=>`<g transform="rotate(${0} 160 168)"><rect x="90" y="80" width="140" height="88" fill="#e8b46a" ${K}/><path d="M80 82l80-40 80 40z" fill="#c0392b" ${K}/></g>`,hero:[250,128,.46],ww:'HOLD ON!',sw:'LEANING!',ts:`<g transform="rotate(10 160 168)"><rect x="90" y="80" width="140" height="88" fill="#e8b46a" ${K}/><path d="M80 82l80-40 80 40z" fill="#c0392b" ${K}/></g>`,
+ tl:`<ellipse cx="160" cy="172" rx="98" ry="20" fill="#2a1a10" ${K}/><path d="M110 172l20-30h60l20 30z" fill="#c0392b" ${K}/>`,lw:'FWOOMP!',wp:[240,50]}),
+
+mk({key:'snail',name:'Snail vs. the salt shaker',peril:'A giant hand is tipping a salt shaker right over a little garden snail!',
+ win:'{hero} snatches the salt shaker away. The snail does a very slow happy dance.',
+ lose:'Too late... FIZZ... the snail melted into a puddle of goo. Gross.',
+ soft:'{hero} grabbed the shaker just in time, but now he’s super salty.',
+ au:[null,[['rustle',.4]],['tada'],['sizzle','sad'],['sizzle']],
+ bg:()=>B.day('#6fcf6f')+`<g stroke="#4f8f2f" stroke-width="4">${[20,40,280,300].map(x=>`<path d="M${x} 168q-6-30 6-50"/>`).join('')}</g><circle cx="32" cy="110" r="10" fill="#ff7aa8"/><circle cx="294" cy="114" r="10" fill="#ffd23f"/>`,
+ v:m=>`<g transform="translate(160 162)">${snail(m)}</g>`,
+ t:`<path d="M0-40v-60M-14-40h28" stroke="#f1c27d" stroke-width="14" stroke-linecap="round"/><rect x="-16" y="-36" width="32" height="44" rx="6" fill="#fff" ${K}/><rect x="-16" y="-36" width="32" height="10" fill="#ccc" ${st(1.5)}/><text y="0" font-family="Bangers,Impact,sans-serif" font-size="12" text-anchor="middle">S</text><g class="tw"><circle cx="-6" cy="16" r="1.6" fill="#fff"/><circle cx="4" cy="24" r="1.6" fill="#fff"/><circle cx="-2" cy="32" r="1.6" fill="#fff"/></g>`,from:[60,60,1,0],to:[160,80,1,150],
+ vs:m=>`<g transform="translate(160 162)">${snail(m)}</g>`,hero:[240,128,.46],ww:'SALT-FREE!',sw:'SALTY!',
+ tl:`<ellipse cx="160" cy="168" rx="34" ry="6" fill="#c9a3d9" opacity=".8"/><circle cx="154" cy="152" r="16" fill="#e8a33a" ${K}/>`,lw:'FIZZ...'}),
+
+mk({key:'worm',name:'Worm on a fishing hook',peril:'A worm is tied to a fishing hook, and it’s being lowered right toward a giant hungry fish!',
+ win:'{hero} snips the fishing line. The worm wiggles off to freedom.',
+ lose:'Too late... CHOMP! The fish ate the worm. Hook, line and sinker.',
+ soft:'{hero} cut the line just in time, but the fish bit off the end of the worm’s tail.',
+ au:['under',[['blip',.6]],['snip','tada'],['chomp'],['chomp']],
+ bg:()=>B.under()+`<g class="wob"><path d="M30 178q-10-30 4-60q-10-20 0-40" stroke="#2e8b57" stroke-width="7" fill="none" stroke-linecap="round"/></g>`,
+ v:m=>bigFish(true),t:`<path d="M0-200v190" stroke="#ddd" stroke-width="1.5"/>${worm('scared')}`,from:[110,10],to:[110,130],
+ tw:`<path d="M110 0v60" stroke="#ddd" stroke-width="1.5"/>`,vs:m=>bigFish(false)+`<g transform="translate(250 60)">${worm(m)}</g>`,hero:[220,110,.44],ww:'WIGGLE!',sw:'MY TAIL!',
+ tl:bigFish(false),lw:'CHOMP!',wp:[230,50]}),
+
+mk({key:'raccoon',name:'Raccoon vs. the leprechaun’s gold',peril:'A sneaky raccoon is creeping toward a sleeping leprechaun’s pot of gold!',
+ win:'{hero} shoos the raccoon away. The leprechaun gives him a lucky gold coin.',
+ lose:'Too late... YOINK! The raccoon stole all the gold. He’s spending it on fancy garbage.',
+ soft:'{hero} chased off the raccoon just in time, but it got away with one coin.',
+ au:[null,[['sniff',.5],['snore',.3]],['chime'],['keys','cackle'],['keys']],
+ bg:()=>B.day()+`<path d="M-40 168a200 200 0 0 1 400 0" fill="none" stroke="#ef2b2d" stroke-width="7" opacity=".7"/><path d="M-30 168a190 190 0 0 1 380 0" fill="none" stroke="#ffd23f" stroke-width="7" opacity=".7"/><path d="M-20 168a180 180 0 0 1 360 0" fill="none" stroke="#2bb673" stroke-width="7" opacity=".7"/><path d="M-10 168a170 170 0 0 1 340 0" fill="none" stroke="#3d8bfd" stroke-width="7" opacity=".7"/>`,
+ v:m=>potGold()+lep(m==='scared'?'happy':m)+(m==='scared'?`<g class="tw"><text x="210" y="100" font-family="Bangers,Impact,sans-serif" font-size="14" fill="#555">Zzz</text></g>`:''),
+ t:raccoon,from:[20,158],to:[200,158],
+ tw:`<g transform="translate(40 158) scale(-1 1)">${raccoon}</g>`,hero:[130,128,.44],ww:'LUCKY!',sw:'YOINK!',
+ tl:`<g transform="translate(90 158) scale(-1 1)">${raccoon}</g>${potGold(0)}<circle cx="70" cy="146" r="6" fill="#ffd23f" ${st(1.5)}/>`,vl:lep('scared'),lw:'YOINK!',wp:[100,40]}),
+
+mk({key:'mermaid',name:'Mermaid vs. the fishing net',peril:'A fishing boat is dragging a huge net right toward a mermaid resting on a rock!',
+ win:'{hero} rips the net apart. The mermaid flips her tail and splashes him a thank-you.',
+ lose:'Too late... the mermaid got caught in the net. Now she lives in a fish tank at the dentist’s office.',
+ soft:'{hero} freed the mermaid just in time, but got tangled in the net himself.',
+ au:['sea',[['creak',.3]],['splash','chime'],['sad'],['rustle']],
+ bg:()=>B.sea()+`<path d="M190 168q10-30 40-30t40 30z" fill="#7d8894" ${K}/>`,
+ v:m=>`<g transform="translate(230 130)">${mermaid(m)}</g>`,
+ t:`<path d="M0 0h80l-10 22h-60z" fill="#c0392b" ${K}/><path d="M30 0v-40" stroke="#5a3a1a" stroke-width="4"/><path d="M32-38q24 14 0 34z" fill="#fff" ${st(1.5)}/><path d="M80 10l40 20" stroke="#555" stroke-width="2"/><path d="M110 20l40 0v40h-40z" fill="none" stroke="#555" stroke-width="1.5"/><path d="M110 30h40M110 40h40M110 50h40M120 20v40M130 20v40M140 20v40" stroke="#555" stroke-width="1"/>`,from:[-110,110],to:[70,100],
+ tw:`<path d="M60 130l10-20M80 120l-6 20" stroke="#555" stroke-width="2"/>`,hero:[150,110,.44],ww:'SPLASH!',sw:'TANGLED!',mark:'<path d="M134 80h32v50h-32z" fill="none" stroke="#555" stroke-width="1.5"/><path d="M134 96h32M134 112h32M144 80v50M156 80v50" stroke="#555" stroke-width="1"/>',
+ tl:`<g transform="translate(150 100)"><rect x="-30" y="-50" width="60" height="70" rx="4" fill="#bfe9ff" opacity=".7" ${K}/><g transform="translate(0 0) scale(.8)">${mermaid('scared')}</g></g>`,lw:'NETTED!',fg:waves(150)}),
+
+mk({key:'snowboard',vsoft:m=>`<g transform="translate(120 116) rotate(24)">${boarder(m)}</g><path d="M150 150l10-4M164 144l10 6" stroke="#3d5afe" stroke-width="5"/>`,name:'Snowboarder heading for the cliff',peril:'A snowboarder is zooming down the mountain, straight toward the edge of a cliff!',
+ win:'{hero} builds a ramp just in time. The snowboarder lands a triple flip. Shred!',
+ lose:'Too late... WHOOOA! The snowboarder flew off the cliff and landed head-first in a snowbank. He’ll thaw out by summer.',
+ soft:'{hero} caught the snowboarder just in time, but the snowboard snapped in half.',
+ au:['wind',[],['cheer'],['whoosh','thump'],['crack']],
+ bg:()=>bg('#bfe3ff','#f2fbff')+`<path d="M0 40L240 150V200H0z" fill="#fff"/><path d="M0 40L240 150" stroke="#cfe3f5" stroke-width="3"/><path d="M240 150v50" stroke="#9aa3ad" stroke-width="3"/><path d="M260 200q20-20 60-10v10z" fill="#fff" ${st(1.5)}/>`,
+ v:()=>'',t:boarder('scared'),from:[30,44,1,24],to:[210,124,1,24],
+ vs:m=>`<g transform="translate(160 40) rotate(-30)">${boarder(m)}</g>`,hero:[200,100,.42],ww:'SHRED!',sw:'SNAP!',ts:'',
+ tl:`<path d="M276 196l-4-18M284 196l4-18" stroke="#2c3e70" stroke-width="5"/><rect x="262" y="166" width="36" height="6" rx="3" fill="#3d5afe" ${st(1.5)} transform="rotate(-20 280 169)"/>`,lw:'WHOOOA!',wp:[120,60]})
+];
+SCENES.push(...MORE3);
+
 const SC=k=>SCENES.find(s=>s.key===k)||SCENES[0];
 const fill=t=>t.replace(/\{hero\}/g,S.hero||'The hero');
 
@@ -1373,6 +1973,27 @@ Object.assign(AUD,{
  octopus:{amb:'under',ev:[['metal',.4],['beep',1.5,.5,1]],win:['chime'],lose:['gloop'],soft:['metal']},
  zipline:{amb:'jungle',ev:[['chomp',.3,.3],['tweet',.2]],win:['whoosh','cheer'],lose:['splash'],soft:['snip']}
 });
+
+Object.assign(SFX,{
+ groan:t=>sw(130,90,t,1,{type:'sawtooth',v:.08,vib:6,a:.2}),
+ cackle:t=>[0,.15,.3,.45,.6].forEach(d=>sw(950,600,t+d,.12,{type:'square',v:.05})),
+ howl:t=>{sw(400,800,t,.6,{type:'triangle',v:.12,vib:5});sw(800,480,t+.6,1,{type:'triangle',v:.12,vib:5})},
+ rattle:t=>{for(let i=0;i<8;i++)nz(t+i*.06,.03,{type:'bandpass',f:2200,q:3,v:.3})},
+ flybuzz:t=>sw(220,250,t,.6,{type:'sawtooth',v:.04,vib:30}),
+ laser:t=>sw(1800,300,t,.3,{type:'square',v:.06}),
+ growl:t=>sw(90,70,t,.8,{type:'sawtooth',v:.12,vib:18}),
+ hohoho:t=>[0,.3,.6].forEach(d=>sw(190,150,t+d,.22,{type:'sawtooth',v:.1})),
+ fuse:t=>nz(t,.15,{type:'highpass',f:4000,v:.12}),
+ chatter:t=>{for(let i=0;i<4;i++)nz(t+i*.07,.03,{type:'highpass',f:2500,v:.3})},
+ flush:t=>{nz(t,1.4,{type:'bandpass',f:800,f2:300,q:.8,v:.45,a:.1});SFX.blub(t+.8)},
+ bawk:t=>{sw(700,500,t,.12,{type:'sawtooth',v:.08});sw(900,600,t+.15,.25,{type:'sawtooth',v:.08})},
+ coo:t=>[0,.3].forEach(d=>sw(300,260,t+d,.25,{type:'sine',v:.12,vib:8})),
+ ding:t=>{nt(1320,t,.8,'sine',.1);nt(990,t+.25,1,'sine',.1)},
+ jingle:t=>[0,.1,.2,.3,.4].forEach(d=>nt(2400+Math.random()*600,t+d,.15,'triangle',.05)),
+ zap:t=>{nz(t,.25,{type:'highpass',f:3000,v:.5,a:.002});sw(2000,200,t,.3,{type:'square',v:.08})}
+});
+AMB.spooky={o:['sine',140,.05],o2:['sine',147,.04]};
+SCENES.forEach(s=>{if(s.au&&!AUD[s.key])AUD[s.key]=s.au});
 
 const canPlay=()=>S.sound&&ctx&&ctx.state==='running';
 function play(name,t=0){if(!canPlay()||!SFX[name])return;try{SFX[name](t)}catch(e){}}
