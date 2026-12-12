@@ -120,6 +120,8 @@ label input,label select{margin-top:4px;color:var(--ink)}
 #scene .rays{transform-box:view-box;animation:spin 24s linear infinite}
 #scene .flyin{animation:flyin .8s cubic-bezier(.2,1.1,.4,1) both}
 #scene .pop{transform-box:fill-box;transform-origin:center;animation:popin .5s .35s cubic-bezier(.3,1.7,.5,1) both}
+#scene .saw{animation:saw .3s ease-in-out infinite alternate}
+@keyframes saw{to{transform:translateX(6px)}}
 #scene .wob{transform-box:fill-box;transform-origin:50% 100%;animation:sway 2.4s ease-in-out infinite}
 #scene.danger .wob{animation:shake .22s linear infinite}
 #scene.sad{filter:grayscale(.8) brightness(.92)}
@@ -199,7 +201,7 @@ label input,label select{margin-top:4px;color:var(--ink)}
     <label class="opt"><input type="radio" name="stakes" value="gentle"><span>Gentle<small>The hero always makes it, just barely, and earns fewer points.</small></span></label>
   </div>
   <div class="panel">
-    <label class="opt"><input type="checkbox" id="setSound"><span>Sounds<small>Beeps for the last minute and countdown, a siren when time is up. Turn the volume up.</small></span></label>
+    <label class="opt"><input type="checkbox" id="setSound"><span>Sounds<small>Each emergency has its own sounds, plus countdown beeps in the last 10 seconds. Turn the volume up.</small></span></label>
     <button id="testSound">Test sound</button>
   </div>
   <div class="panel tip">
@@ -432,6 +434,342 @@ const SCENES=[
  move(p,g){g('mv').setAttribute('transform',`translate(${(p*8).toFixed(1)} 0) rotate(${(p*42).toFixed(1)} 258 90)`)}}
 ];
 
+/* ---------- 20 more scenes ---------- */
+const st=(w=2)=>`stroke="#111" stroke-width="${w}"`;
+function person(x,y,s=1,m='scared',o={}){const sk=o.skin||'#f1c27d',sh=o.shirt||'#3d8bfd';
+ const arms=m==='scared'?`<path d="M-9-14l-12-16M9-14l12-16" stroke="${sh}" stroke-width="6" stroke-linecap="round"/><circle cx="-21" cy="-31" r="3.5" fill="${sk}" ${st(1.5)}/><circle cx="21" cy="-31" r="3.5" fill="${sk}" ${st(1.5)}/>`:`<path d="M-9-14l-8 14M9-14l8 14" stroke="${sh}" stroke-width="6" stroke-linecap="round"/><circle cx="-17" cy="1" r="3.5" fill="${sk}" ${st(1.5)}/><circle cx="17" cy="1" r="3.5" fill="${sk}" ${st(1.5)}/>`;
+ return `<g transform="translate(${x} ${y}) scale(${s})">${o.noLegs?'':`<path d="M-5 0v16M5 0v16" stroke="${o.pants||'#2c3e70'}" stroke-width="6"/><ellipse cx="-6" cy="17" rx="5" ry="3" fill="#222"/><ellipse cx="6" cy="17" rx="5" ry="3" fill="#222"/>`}${arms}<rect x="-11" y="-20" width="22" height="22" rx="6" fill="${sh}" ${K}/><circle cy="-31" r="11" fill="${sk}" ${K}/>${o.hair?`<path d="M-11-33q1-11 11-11t11 10q-5-4-11-4t-11 5z" fill="${o.hair}" ${st(1.5)}/>`:''}${eyes(4.5,-32,m,3.4)}${brows(4.5,-37,m)}${mouth(-25,m)}${o.extra||''}</g>`}
+function parrot(x,y,s=1,m='scared'){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6 10l-8 22 6-2 4 4 2-24z" fill="#e8302e" ${st()}/><ellipse rx="13" ry="17" fill="#2fbf4a" ${K}/><path d="M-12-2q-10 12 0 22q8-6 8-18z" fill="#2d6fe0" ${st()}/><circle cy="-16" r="11" fill="#2fbf4a" ${K}/>${eyes(4,-18,m,3.2)}${brows(4,-22,m)}<path d="M6-15q10 2 6 10q-3-4-6-4z" fill="#ffc22e" ${st(1.8)}/><path d="M-4 17l-2 6M4 17l2 6" stroke="#555" stroke-width="2.5"/></g>`}
+function turtle(x,y,s=1,m='scared',hide){return `<g transform="translate(${x} ${y}) scale(${s})">${hide?'':`<path d="M-14 4v7M14 4v7" stroke="#9ccc65" stroke-width="7" stroke-linecap="round"/><ellipse cx="24" cy="-4" rx="10" ry="8" fill="#9ccc65" ${K}/><g transform="translate(25 -5)">${eyes(3.6,0,m,2.7)}</g>`}<path d="M-23 6q0-28 23-28t23 28z" fill="#4e8b3a" ${K}/><path d="M-10-5l10-7 10 7-4 10h-12z" fill="#6aa84f" stroke="#2e5a22" stroke-width="1.5"/><path d="M-25 6h50" stroke="#111" stroke-width="3" stroke-linecap="round"/></g>`}
+function bunny(x,y,s=1,m='scared'){const ear=(cx,r)=>`<g transform="rotate(${r} ${cx} -24)"><ellipse cx="${cx}" cy="-30" rx="5" ry="15" fill="#fff" ${K}/><ellipse cx="${cx}" cy="-30" rx="2" ry="10" fill="#ffb6c8"/></g>`;return `<g transform="translate(${x} ${y}) scale(${s})">${ear(-6,-12)}${ear(6,12)}<ellipse cy="6" rx="14" ry="12" fill="#fff" ${K}/><circle cy="-10" r="12" fill="#fff" ${K}/>${eyes(4.5,-12,m,3.4)}${brows(4.5,-17,m)}<ellipse cy="-6" rx="2.2" ry="1.6" fill="#ff7a9a"/>${mouth(-1,m)}</g>`}
+function penguin(x,y,s=1,m='scared'){return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="-7" cy="20" rx="6" ry="3" fill="#ff9a1f" ${st(1.5)}/><ellipse cx="7" cy="20" rx="6" ry="3" fill="#ff9a1f" ${st(1.5)}/>${m==='scared'?'<path d="M-13-2l-10-11M13-2l10-11" stroke="#222" stroke-width="6" stroke-linecap="round"/>':'<path d="M-13 0l-6 11M13 0l6 11" stroke="#222" stroke-width="6" stroke-linecap="round"/>'}<ellipse cy="2" rx="15" ry="19" fill="#222" ${K}/><ellipse cy="6" rx="10" ry="13" fill="#fff"/><circle cy="-14" r="11" fill="#222" ${K}/><ellipse cy="-12" rx="7.5" ry="6" fill="#fff"/>${eyes(3.5,-14,m,2.8)}<path d="M-3-9h6l-3 4z" fill="#ff9a1f" ${st(1.2)}/></g>`}
+function squirrel(x,y,s=1,m='scared'){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M6 10q24-4 17-29q-5-14-15-6q8 10-2 23z" fill="#c8742f" ${K}/><ellipse cy="6" rx="9" ry="12" fill="#c8742f" ${K}/><ellipse cy="9" rx="5" ry="7" fill="#f3d2a8"/><path d="M-7-12l1-8 5 5zM7-12l-1-8-5 5z" fill="#c8742f" ${st(1.8)}/><circle cy="-8" r="9" fill="#c8742f" ${K}/>${eyes(3.5,-9,m,2.8)}${brows(3.5,-13,m)}<circle cy="-4" r="1.5" fill="#111"/></g>`}
+function owl(x,y,s=1,m='scared'){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-12-14l-3-9 8 4zM12-14l3-9-8 4z" fill="#8b5a2b" ${st(1.8)}/><ellipse rx="15" ry="18" fill="#8b5a2b" ${K}/><ellipse cy="7" rx="9" ry="10" fill="#e9c99a"/><circle cx="-6" cy="-6" r="6.5" fill="#ffb347" ${st(1.5)}/><circle cx="6" cy="-6" r="6.5" fill="#ffb347" ${st(1.5)}/>${eyes(6,-6,m,4.2)}<path d="M-2-1h4l-2 4z" fill="#ffc22e" ${st(1)}/></g>`}
+function dog(x,y,s=1,m='hungry'){const face=m==='happy'?`<path d="M32-22q3-4 6 0" stroke="#111" stroke-width="2.2" fill="none"/><path d="M58-6q6 6 12 0" stroke="#111" stroke-width="2" fill="none"/>`:`<circle cx="34" cy="-22" r="5" fill="#fff" ${st(1.5)}/><circle cx="36" cy="-22" r="2.8" fill="#111"/><circle cx="37" cy="-23" r="1" fill="#fff"/><path d="M56-3q4 10 9 2l-1 8q-5 4-8-2z" fill="#ff6b8b" ${st(1.2)}/><g class="bob"><path d="M62 6q-4 8 0 10q4-2 0-10z" fill="#bfe9ff" ${st(1)}/></g>`;
+ return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-38-2q-12-6-14-20" stroke="#a0652d" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M-28 12v18M-12 14v16M14 14v16M28 12v18" stroke="#a0652d" stroke-width="9" stroke-linecap="round"/><ellipse rx="40" ry="20" fill="#a0652d" ${K}/><circle cx="38" cy="-18" r="18" fill="#a0652d" ${K}/><ellipse cx="57" cy="-10" rx="15" ry="9" fill="#c98b4f" ${K}/><circle cx="70" cy="-13" r="4.2" fill="#111"/><ellipse cx="26" cy="-14" rx="7" ry="14" fill="#6b4226" ${K}/>${face}${m==='frosted'?'<circle cx="62" cy="-6" r="6" fill="#fff"/><circle cx="52" cy="-14" r="5" fill="#ffb3c7"/><circle cx="68" cy="-18" r="4" fill="#fff"/><path d="M58-6q6 6 12 0" stroke="#111" stroke-width="2" fill="none"/>':''}</g>`}
+const astro=(x,y,s,m)=>person(x,y,s,m,{shirt:'#f2f2f2',pants:'#dcdcdc',extra:`<rect x="-16" y="-19" width="7" height="17" rx="2" fill="#bbb" ${st(1.5)}/><circle cy="-31" r="16" fill="#bfe9ff" opacity=".35" ${st(2.5)}/><path d="M-9-41q5-4 10-3" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`});
+const chefHat=`<path d="M-10-40h20v-5q9-2 7-10q-4-8-12-4q-4-8-12 0q-8-4-10 4q-2 8 7 10z" fill="#fff" ${st(1.5)}/>`;
+const diverMask=`<rect x="-10" y="-37" width="20" height="10" rx="4" fill="#7fd0ff" opacity=".7" ${st(1.8)}/><path d="M10-33h4v-16" stroke="#ffd23f" stroke-width="3" fill="none"/>`;
+const capHat=`<path d="M-11-35q0-10 11-10t11 10zM9-36h8" fill="#3d5afe" stroke="#111" stroke-width="1.5"/>`;
+function castle(x,y,broke){return `<g transform="translate(${x} ${y})"><rect x="-34" y="-28" width="68" height="28" fill="#e8c46a" ${K}/>${broke===2?'':`<rect x="-40" y="-52" width="18" height="52" fill="#e8c46a" ${K}/><path d="M-31-52v-14" stroke="#111" stroke-width="1.5"/><g class="wob"><path d="M-31-66l10 4-10 4z" fill="#ef2b2d"/></g>`}<rect x="22" y="-52" width="18" height="52" fill="#e8c46a" ${K}/><rect x="-10" y="-62" width="20" height="34" fill="#e8c46a" ${K}/><path d="M-10-62v-6h5v6M5-62v-6h5v6M22-52v-5h6v5M34-52v-5h6v5" fill="#e8c46a" stroke="#111" stroke-width="2"/><path d="M0-62v-16" stroke="#111" stroke-width="1.5"/><g class="wob"><path d="M0-78l12 4-12 4z" fill="#3d8bfd"/></g><path d="M-7 0v-12a7 7 0 0 1 14 0v12z" fill="#b38b3a" ${st(1.5)}/><circle cx="-24" cy="-14" r="1.5" fill="#b38b3a"/><circle cx="18" cy="-10" r="1.5" fill="#b38b3a"/></g>`}
+function cake(x,y,s=1,half){return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="2" rx="38" ry="5" fill="#fff" ${st(2)}/><rect x="-30" y="-24" width="60" height="24" rx="4" fill="#ff9ec7" ${K}/><path d="M-30-20q6 8 12 0t12 0 12 0 12 0 12 0" stroke="#fff" stroke-width="4" fill="none"/>${half?'':`<rect x="-20" y="-44" width="40" height="20" rx="4" fill="#fff4e0" ${K}/><path d="M-20-40q5 6 10 0t10 0 10 0 10 0" stroke="#ff9ec7" stroke-width="3.5" fill="none"/>${[-10,0,10].map(c=>`<rect x="${c-1.5}" y="-56" width="3" height="12" fill="#3d8bfd" stroke="#111" stroke-width="1"/><g class="tw"><path d="M${c} -64q-3 4 0 7q3-3 0-7z" fill="#ffb02e"/></g>`).join('')}`}</g>`}
+function lorry(spin){return `<g><rect x="34" y="100" width="92" height="56" rx="4" fill="#f4f4f4" ${K}/><text x="80" y="134" font-family="Bangers,Impact,sans-serif" font-size="14" fill="#ef2b2d" text-anchor="middle">SPEEDY</text><path d="M34 118H8q-6 0-8 8v30h34z" fill="#3d8bfd" ${K}/><path d="M6 122h22v14H4z" fill="#bfe9ff" ${st()}/><circle cx="3" cy="148" r="4" fill="#ffe680" ${st()}/>${[18,98,114].map(c=>`<g class="${spin?'spin':''}"><circle cx="${c}" cy="160" r="9" fill="#333" ${K}/><circle cx="${c}" cy="160" r="3.5" fill="#ccc"/><path d="M${c-6} 160h4" stroke="#999" stroke-width="2"/></g>`).join('')}</g>`}
+function combine(spin){return `<g><rect x="0" y="112" width="74" height="44" rx="6" fill="#d32f2f" ${K}/><rect x="40" y="86" width="28" height="28" rx="3" fill="#bfe9ff" ${K}/><path d="M74 128h14v20H74z" fill="#ffd23f" ${K}/><g class="${spin?'spin':''}"><circle cx="100" cy="138" r="18" fill="#ffd23f" opacity=".35" ${K}/><path d="M100 120v36M82 138h36M87 125l26 26M113 125l-26 26" stroke="#111" stroke-width="2.5"/></g><circle cx="20" cy="158" r="16" fill="#333" ${K}/><circle cx="20" cy="158" r="6" fill="#ffd23f"/><circle cx="58" cy="162" r="10" fill="#333" ${K}/><path d="M10 112v-14h8v14" fill="#888" stroke="#111" stroke-width="2"/></g>`}
+function robot(x,on){const eye=on?'#ff2a2a':'#444';return `<g transform="translate(${x} 0)"><rect x="12" y="140" width="16" height="36" fill="#9aa3ad" ${K}/><rect x="42" y="140" width="16" height="36" fill="#9aa3ad" ${K}/><rect x="6" y="170" width="26" height="10" rx="3" fill="#555" ${K}/><rect x="38" y="170" width="26" height="10" rx="3" fill="#555" ${K}/><rect x="-10" y="86" width="12" height="44" rx="6" fill="#9aa3ad" ${K}/><rect x="68" y="86" width="12" height="44" rx="6" fill="#9aa3ad" ${K}/><rect x="2" y="78" width="66" height="66" rx="8" fill="#c3cad3" ${K}/><circle cx="35" cy="104" r="11" fill="#ffd23f" ${st()}/><path d="M35 104l6-6" stroke="#111" stroke-width="2.5"/><rect x="18" y="122" width="34" height="10" rx="2" fill="#555"/><rect x="${on?'52':'52'}" y="126" width="10" height="6" fill="${on?'#2bb673':'#ef2b2d'}" ${st(1)}/><rect x="12" y="40" width="46" height="38" rx="6" fill="#c3cad3" ${K}/><path d="M35 40V24" stroke="#111" stroke-width="3"/><circle cx="35" cy="22" r="5" fill="${on?'#ff2a2a':'#777'}" ${st(1.5)}/><rect x="18" y="52" width="34" height="12" rx="4" fill="#222"/><circle cx="27" cy="58" r="4" fill="${eye}"/><circle cx="43" cy="58" r="4" fill="${eye}"/><path d="M24 70h22" stroke="#111" stroke-width="2.5" stroke-dasharray="3 2"/></g>`}
+const fanBlades=`${[0,90,180,270].map(a=>`<ellipse cx="186" cy="28" rx="26" ry="6" fill="#8b5a2b" ${st()} transform="rotate(${a} 160 28)"/>`).join('')}`;
+const rain=`<g class="tw" stroke="#e8f1ff" stroke-width="1.5" opacity=".8">${[[20,10],[60,30],[100,5],[140,40],[180,12],[220,34],[260,8],[300,26],[40,70],[120,80],[200,66],[280,74],[80,110],[240,104]].map(([a,b])=>`<path d="M${a} ${b}l-5 12"/>`).join('')}</g>`;
+const spd=(el,d)=>{if(el&&el.style.animationDuration!==d)el.style.animationDuration=d};
+
+const MORE=[
+{key:'parrot',name:'Parrot vs. the ceiling fan',
+ peril:'The ceiling fan is out of control and the parrot is getting blown toward the blades!',
+ win:'{hero} switches off the fan and the parrot lands safely on his shoulder.',
+ lose:'Too late... FWOOSH! The parrot got blasted right out the window.',
+ soft:'{hero} grabbed the parrot just in time, but it lost half its tail feathers. It’s not happy.',
+ art(o,soft){let s=bg('#fff1d6','#ffd6a0')+`<rect y="170" width="320" height="30" fill="#c58b55"/><path d="M0 170h320" stroke="#111" stroke-width="2"/><rect x="18" y="44" width="70" height="70" fill="#9fdcff" ${K}/><path d="M53 44v70M18 79h70" stroke="#111" stroke-width="2.5"/><rect x="250" y="40" width="44" height="34" fill="#fff" ${K}/><circle cx="272" cy="57" r="9" fill="#ffd23f"/>`+(o==='win'?rays(200,90):'')+
+  `<path d="M160 0v22" stroke="#555" stroke-width="4"/><g id="bl" class="${o?'':'spin'}" style="animation-duration:1.4s">${fanBlades}</g><circle cx="160" cy="28" r="8" fill="#ddd" ${K}/>`+
+  `<path d="M238 170v-50M224 120h28" stroke="#6b4226" stroke-width="5" stroke-linecap="round"/>`;
+  if(!o)s+=`<g class="tw"><path d="M150 50q20 16 50 18M140 60q30 20 70 22M170 46q24 10 44 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g><g id="mv" transform="translate(238 98)"><g class="wob">${parrot(0,0,.85)}</g></g>`;
+  else if(o==='win')s+=heroStand(200,124,.5)+parrot(222,74,.55,'happy')+heart(250,60)+word(100,150,'PHEW!',30);
+  else if(soft)s+=parrot(238,98,.85,'grumpy')+`<path d="M200 60l6 4M214 48l4 7M190 80l7 1" stroke="#e8302e" stroke-width="4" stroke-linecap="round"/>`+heroStand(180,124,.5)+word(90,150,'SNIP!',28);
+  else s+=parrot(60,64,.35,'scared')+`<g class="bob"><ellipse cx="120" cy="90" rx="6" ry="2.5" fill="#2fbf4a" transform="rotate(30 120 90)"/><ellipse cx="150" cy="120" rx="6" ry="2.5" fill="#e8302e"/><ellipse cx="100" cy="130" rx="6" ry="2.5" fill="#2fbf4a"/></g>`+word(170,140,'FWOOSH!',30);
+  return s},
+ move(p,g){spd(g('bl'),(1.4-p*1.25).toFixed(1)+'s');g('mv').setAttribute('transform',`translate(${(238-p*46).toFixed(1)} ${(98-p*46).toFixed(1)}) rotate(${(-p*120).toFixed(0)})`)}},
+
+{key:'turtle',name:'Turtle on the highway',
+ peril:'A slow little turtle is crossing the highway and a big truck is coming!',
+ win:'{hero} carries the turtle safely to the grass. The truck honks a thank-you.',
+ lose:'Too late... the truck rumbled by, and the turtle didn’t make it.',
+ soft:'{hero} got the turtle across just in time, but now there’s a tire mark on his costume.',
+ art(o,soft){let s=bg('#9fd8ff','#e6f7ff')+cloud(70,30,.8)+`<path d="M0 104q60-20 120-6t120-4 80 2V200H0z" fill="#8fd67a"/><rect y="100" width="320" height="100" fill="#6fcf6f" opacity=".6"/><rect y="128" width="320" height="50" fill="#555"/><path d="M0 153h320" stroke="#ffd23f" stroke-width="4" stroke-dasharray="18 14"/><path d="M0 128h320M0 178h320" stroke="#eee" stroke-width="3"/>`+
+  `<circle cx="290" cy="80" r="16" fill="#2e8b57" ${K}/><rect x="286" y="92" width="8" height="12" fill="#8b5a2b"/><circle cx="30" cy="86" r="12" fill="#2e8b57" ${K}/><rect x="27" y="96" width="6" height="8" fill="#8b5a2b"/>`;
+  if(!o)s+=`<g class="wob">${turtle(150,152)}</g>${sweat(176,128)}<g id="mv" transform="translate(330 0)"><path d="M0 146L-70 132V164z" fill="#fff6a0" opacity=".45"/>${lorry(true)}</g>`;
+  else if(o==='win')s+=`<path d="M250 168h60M252 160h60" stroke="#222" stroke-width="4" opacity=".6"/><g transform="translate(232 0)">${lorry(false)}</g>`+turtle(70,118,.8,'happy')+heroStand(196,128,.46)+heart(70,84)+word(110,60,'SAFE!',30);
+  else if(soft)s+=turtle(70,118,.8,'',true)+heroStand(196,128,.46)+`<path d="M186 104l20 30" stroke="#222" stroke-width="6" opacity=".7"/>`+word(110,60,'BEEP BEEP!',26);
+  else s+=`<g transform="translate(-20 0)">${lorry(false)}</g>`+word(210,100,'HONK!',32);
+  return s},
+ move(p,g){g('mv').setAttribute('transform',`translate(${(330-p*142).toFixed(1)} 0)`)}},
+
+{key:'bunny',name:'Bunny in the flood',
+ peril:'A bunny is stuck on a fence post and the floodwater keeps rising!',
+ win:'{hero} scoops up the bunny before its toes even get wet. Nose twitches of joy!',
+ lose:'Too late... the water covered the post, and the bunny didn’t make it.',
+ soft:'{hero} waded in and grabbed the bunny just in time. Now they’re both soggy.',
+ art(o,soft){const win=o==='win',lose=o==='lose',wy=win?172:lose?70:180;
+  let s=bg('#6f84a0','#b8c6d8')+`<g fill="#5b6d86"><ellipse cx="80" cy="20" rx="60" ry="16"/><ellipse cx="230" cy="30" rx="70" ry="18"/></g>`+rain+
+  `<rect x="20" y="96" width="50" height="60" fill="#d98b5f" ${K}/><path d="M14 98l31-26 31 26z" fill="#8e3b2b" ${K}/><rect x="250" y="104" width="46" height="52" fill="#e6c36a" ${K}/><path d="M244 106l29-24 29 24z" fill="#5b4a8a" ${K}/>`+
+  `<rect x="152" y="98" width="16" height="110" fill="#a0652d" ${K}/>`;
+  if(!o)s+=`<g class="wob">${bunny(160,88)}${sweat(178,70)}</g>`;
+  if(lose&&soft)s+=heroStand(160,130,.5,'')+bunny(160,74,.55,'grumpy');
+  s+=`<g id="wat" transform="translate(0 ${wy})"><g class="wave"><path d="M0 4q20-8 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V200H0z" fill="#5a7fa8" opacity=".85"/><path d="M0 4q20-8 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0" stroke="#d6e6f5" stroke-width="2.5" fill="none"/></g><g class="bob"><rect x="60" y="-6" width="40" height="9" rx="4.5" fill="#8b5a2b" ${st()}/><path d="M230-12h10v10h8v6h-18z" fill="#ffd23f" ${st()}/></g></g>`;
+  if(win)s+=heroFly(116,70,.55,-25)+bunny(152,58,.75,'happy')+heart(186,40)+word(250,60,'GOTCHA!',28);
+  if(lose)s+=soft?drops(150,52)+word(250,60,'SOGGY!',28,6,'#8fd8ff'):bubbles(160,64)+word(240,56,'blub...',24,-6,'#cfe8ff');
+  return s},
+ move(p,g){g('wat').setAttribute('transform',`translate(0 ${(180-p*82).toFixed(1)})`)}},
+
+{key:'penguin',name:'Penguin on melting ice',
+ peril:'A baby penguin is stranded on an iceberg that is melting and cracking!',
+ win:'{hero} flies the baby penguin back to its family. Happy waddles everywhere!',
+ lose:'Too late... the ice cracked and the penguin drifted away on a tiny sliver. Bye, little buddy!',
+ soft:'{hero} rescued the penguin just in time, but he’s so cold he has icicles on his nose.',
+ art(o,soft){let s=bg('#a9dcff','#eef9ff')+(o==='win'?rays(50,100,'#ffffff'):'')+`<circle cx="270" cy="34" r="16" fill="#fff3b0" ${st()}/><path d="M180 128l26-40 26 40zM220 128l20-30 20 30z" fill="#e6f5ff" ${st(1.5)}/>`+
+  `<rect y="126" width="320" height="74" fill="#1f6fb8"/><path d="M0 120h86l-6 14H0z" fill="#fff" ${K}/>`+penguin(22,98,.6,'happy')+penguin(52,100,.55,o==='win'?'happy':'scared');
+  if(!o)s+=`<g id="ice"><path d="M110 126h100l-8 14H118z" fill="#fff" ${K}/><path d="M160 126l-4 7 6 4" stroke="#7fbce8" stroke-width="2" fill="none"/></g><g class="wob">${penguin(160,104)}${sweat(178,82)}</g>`;
+  s+=`<g class="wave"><path d="M0 136q20-6 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V200H0z" fill="#1a62a6" opacity=".85"/><path d="M0 136q20-6 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0" stroke="#bfe6ff" stroke-width="2" fill="none"/></g>`;
+  if(o==='win')s+=penguin(82,100,.65,'happy')+heroFly(130,74,.5,-25)+heart(84,64)+word(230,74,'WADDLE ON!',24);
+  else if(o==='lose'&&soft)s+=penguin(82,100,.65,'grumpy')+heroStand(130,104,.45)+`<path d="M126 82l2 8M132 82l-1 7" stroke="#bfe9ff" stroke-width="3"/>`+word(230,74,'BRRR!',30,6,'#cfe8ff');
+  else if(o==='lose')s+=`<path d="M276 128h24l-3 6h-18z" fill="#fff" ${st(1.5)}/>`+penguin(288,116,.4,'scared')+word(200,80,'BYE-BYE!',28);
+  return s},
+ move(p,g){const sx=(1-p*.7).toFixed(2);g('ice').setAttribute('transform',`translate(160 0) scale(${sx} 1) translate(-160 0)`)}},
+
+{key:'squirrel',name:'Squirrel in a falling tree',
+ peril:'A lumberjack is sawing down the tree and a squirrel is clinging to the top!',
+ win:'{hero} holds the tree steady and the lumberjack picks a different one. The squirrel shares an acorn.',
+ lose:'Too late... TIMBER! The tree fell, and the squirrel’s home is gone.',
+ soft:'{hero} caught the tree just in time, but the squirrel is so dizzy it’s walking in circles.',
+ art(o,soft){const tree=(sq)=>`<rect x="192" y="44" width="18" height="132" fill="#8b5a2b" ${K}/><path d="M196 80v30M204 120v24" stroke="#6b4226" stroke-width="2"/><circle cx="201" cy="36" r="32" fill="#2e8b57" ${K}/><circle cx="178" cy="50" r="18" fill="#2e8b57" ${K}/><circle cx="226" cy="48" r="18" fill="#2e8b57" ${K}/>${sq||''}`;
+  const jack=m=>person(140,158,.85,m,{shirt:'#d32f2f',hair:'#5a3a1a',extra:`<path d="M-9-27q9 14 18 0q-2 8-9 9q-7-1-9-9z" fill="#7a4a24" ${st(1.2)}/><path d="M-11-14h22M-11-8h22" stroke="#7a1f1f" stroke-width="2"/>`});
+  let s=bg('#c5ecd0','#eef9e6')+`<g fill="#7cbf8a">${[[30,90,26],[80,80,30],[270,86,28]].map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}"/><rect x="${a-4}" y="${b}" width="8" height="${176-b}" fill="#9a7650"/>`).join('')}</g><rect y="174" width="320" height="26" fill="#6fbf5a"/><path d="M0 174h320" stroke="#3f8f3f" stroke-width="2"/>`;
+  if(!o)s+=`<g id="mv">${tree(`<g class="wob">${squirrel(201,78,.9)}</g>`)}<polygon id="cut" points="192,160 192,166 192,172" fill="#f3d2a8" stroke="#111" stroke-width="1.5"/></g>`+jack('happy')+`<g class="saw"><rect x="156" y="160" width="40" height="7" fill="#cfd5dc" ${st(1.5)}/><path d="M158 167l3 4 3-4 3 4 3-4 3 4 3-4 3 4 3-4 3 4 3-4" stroke="#111" stroke-width="1.2" fill="none"/></g><g class="tw"><circle cx="188" cy="176" r="2" fill="#e8c890"/><circle cx="182" cy="170" r="1.6" fill="#e8c890"/><circle cx="210" cy="172" r="1.8" fill="#e8c890"/></g>`;
+  else if(o==='win')s+=tree(squirrel(201,78,.9,'happy')+`<ellipse cx="214" cy="78" rx="4" ry="5" fill="#a0652d" ${st(1.2)}/>`)+jack('happy')+heroStand(240,140,.48)+heart(230,90)+word(90,70,'HOLD IT!',28);
+  else if(soft)s+=`<g transform="rotate(-18 201 176)">${tree(squirrel(201,78,.9,'grumpy'))}</g>`+heroStand(158,140,.48)+jack('scared')+word(260,70,'WOBBLE!',26,8);
+  else s+=`<g transform="rotate(-84 201 176)">${tree('')}</g><rect x="192" y="160" width="18" height="16" fill="#8b5a2b" ${K}/><ellipse cx="201" cy="160" rx="9" ry="3" fill="#f3d2a8" ${st(1.5)}/>`+squirrel(201,144,.8,'grumpy')+jack('scared')+word(250,90,'TIMBER!',30);
+  return s},
+ move(p,g){g('mv').setAttribute('transform',`rotate(${(-p*7).toFixed(2)} 201 176)`);const w=192+p*14;g('cut').setAttribute('points',`192,158 ${w.toFixed(1)},165 192,172`)}},
+
+{key:'owl',name:'Owl in a burning balloon',
+ peril:'The hot-air balloon’s flame is out of control, and there’s an owl in the basket!',
+ win:'{hero} blows out the extra flame with super breath. The owl gives a grateful hoot.',
+ lose:'Too late... POP! The balloon burst and the owl flapped off with singed feathers.',
+ soft:'{hero} put out the fire just in time, but the owl is coughing and smells like toast.',
+ art(o,soft){const env='M160 14c38 0 56 30 56 56 0 26-30 46-42 58h-28c-12-12-42-32-42-58 0-26 18-56 56-56z';
+  const balloon=(patch)=>`<path d="${env}" fill="#ef2b2d" ${K}/><path d="M160 14c-14 0-20 30-20 56 0 26 10 46 14 58h12c4-12 14-32 14-58 0-26-6-56-20-56z" fill="#ffd23f" stroke="#111" stroke-width="2"/><path d="M134 128l12 10M186 128l-12 10" stroke="#111" stroke-width="1.5"/><rect x="144" y="138" width="32" height="20" rx="3" fill="#b07a3c" ${K}/><path d="M144 146h32" stroke="#7a4a24" stroke-width="2"/>${patch?`<rect x="176" y="50" width="18" height="16" fill="#3d8bfd" ${st(1.5)} transform="rotate(10 185 58)"/>`:''}`;
+  let s=bg('#ff9f80','#ffe3c2')+cloud(50,40,.8)+cloud(270,110,.7)+`<path d="M0 170q80-30 160-10t160-6V200H0z" fill="#8a6fb5"/><path d="M0 186q100-20 200 0t120-4V200H0z" fill="#6b5096"/>`;
+  if(!o)s+=`<g class="bob">${balloon()}<g transform="translate(152 136)"><g class="wob">${owl(0,0,.55)}</g></g><g id="fl" transform="translate(170 136)"><path d="M0 0q-8-10 0-24q9 12 0 24z" fill="#ff6a00" ${st(1.5)}/><path d="M0-2q-4-6 0-12q4 6 0 12z" fill="#ffe14d"/></g><g id="smk" opacity="0"><circle cx="190" cy="110" r="10" fill="#666"/><circle cx="204" cy="96" r="13" fill="#777"/><circle cx="218" cy="78" r="16" fill="#888"/></g></g>`;
+  else if(o==='win')s+=balloon()+owl(152,136,.55,'happy')+`<path d="M166 132q-2-6 2-10" stroke="#ff6a00" stroke-width="3" fill="none"/>`+heroFly(84,82,.5,-15)+`<path d="M104 70q16-2 30 6M106 80q16 0 28 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`+heart(196,120)+word(250,40,'WHOOSH!',28);
+  else if(soft)s+=balloon(true)+owl(152,136,.55,'grumpy')+`<g class="bob"><circle cx="138" cy="118" r="5" fill="#777"/><circle cx="130" cy="108" r="7" fill="#888"/></g>`+heroFly(84,82,.5,-15)+word(250,40,'COUGH!',28);
+  else s+=`<path d="M136 120l8-30 10 14 8-22 10 18 10-16 6 36z" fill="#9a4040" ${K} stroke-linejoin="round"/><rect x="230" y="160" width="32" height="20" rx="3" fill="#b07a3c" ${K}/>`+owl(270,40,.5,'scared')+`<path d="M250 38q-10-10-4-20M290 38q10-10 4-20" stroke="#8b5a2b" stroke-width="5" fill="none" stroke-linecap="round"/>`+burst(160,60,30)+word(160,68,'POP!',30);
+  return s},
+ move(p,g){g('fl').setAttribute('transform',`translate(170 136) scale(${(1+p*2.4).toFixed(2)})`);g('smk').setAttribute('opacity',(p*.9).toFixed(2))}},
+
+{key:'maze',name:'Lost in the corn maze',
+ peril:'A kid is lost in the corn maze and the giant harvester is mowing toward him!',
+ win:'{hero} stops the harvester and lifts the kid onto his shoulders to find the way out.',
+ lose:'Too late... WHIRRR! The harvester mowed the whole maze into a crop circle, and the kid is more lost than ever.',
+ soft:'{hero} rescued the kid just in time, but he’s covered head to toe in corn husks.',
+ art(o,soft){const corn=(y0,h,dark)=>`<g stroke="${dark?'#4f8f2f':'#6fb33f'}" stroke-width="3" fill="none">${Array.from({length:41},(_,i)=>`<path d="M${i*8} ${y0}v-${h}M${i*8} ${y0-h*.5}l5-6M${i*8} ${y0-h*.7}l-5-6"/>`).join('')}</g>`;
+  let s=bg('#9fd8ff','#e6f7ff')+`<circle cx="270" cy="30" r="16" fill="#ffd23f" ${K}/>`+cloud(90,28,.8)+`<path d="M0 104q80-14 160-4t160-2V200H0z" fill="#9fcf6a"/><rect y="108" width="320" height="70" fill="#d9b84a"/>`;
+  if(o==='lose'&&!soft){s+=`<rect y="108" width="320" height="70" fill="#e8cf7a"/><ellipse cx="160" cy="146" rx="70" ry="22" fill="none" stroke="#c9a840" stroke-width="5"/><ellipse cx="160" cy="146" rx="40" ry="12" fill="none" stroke="#c9a840" stroke-width="4"/>`+person(160,140,.5,'grumpy',{shirt:'#ffd23f',hair:'#5a3a1a'})+`<g transform="translate(250 6) scale(.6)">${combine(false)}</g>`+word(100,80,'WHIRRR!',30);return s}
+  s+=corn(130,34,true);
+  if(!o)s+=person(176,124,.8,'scared',{shirt:'#ffd23f',hair:'#5a3a1a'});
+  s+=corn(168,44);
+  if(!o)s+=`<g id="mv" transform="translate(-90 0)"><g class="wob">${combine(true)}</g></g>`;
+  else if(o==='win')s+=`<g transform="translate(-10 0)">${combine(false)}</g>`+heroStand(214,132,.5)+person(214,86,.5,'happy',{shirt:'#ffd23f',hair:'#5a3a1a',noLegs:1})+word(140,56,'HALT!',30);
+  else s+=`<g transform="translate(-10 0)">${combine(false)}</g>`+heroStand(214,132,.5)+person(246,150,.6,'happy',{shirt:'#ffd23f',hair:'#5a3a1a'})+`<path d="M204 100l8 4M220 110l-6 6M210 124l8 2M222 92l-4 6" stroke="#e8cf7a" stroke-width="4" stroke-linecap="round"/>`+word(140,56,'HUSKS!',28);
+  return s},
+ move(p,g){g('mv').setAttribute('transform',`translate(${(-90+p*152).toFixed(1)} 0)`)}},
+
+{key:'washer',name:'Dangling window washer',
+ peril:'A window washer is hanging from the top of a skyscraper and the rope is fraying!',
+ win:'{hero} catches the window washer just as the rope snaps. He even finishes the windows.',
+ lose:'Too late... SNAP! The window washer fell all the way down into the fountain. Soaked and furious!',
+ soft:'{hero} grabbed him just in time, but he had to ride down hanging from the hero’s cape.',
+ art(o,soft){const guy=m=>person(0,0,.85,m,{shirt:'#ff9800',pants:'#455a64',hair:'#222',extra:`<path d="M17 -2l10-8M22-14l10 8" stroke="#111" stroke-width="2.5"/>`});
+  let s=bg('#7cc8ff','#d6efff')+cloud(30,40,.6)+`<rect x="60" y="0" width="200" height="186" fill="#5b8fd1" ${K}/><g stroke="#89b4e6" stroke-width="2">${[30,60,90,120,150].map(y=>`<path d="M60 ${y}h200"/>`).join('')}${[100,140,180,220].map(x=>`<path d="M${x} 0v186"/>`).join('')}</g><path d="M80 0l60 186M150 0l40 120" stroke="#fff" stroke-width="10" opacity=".15"/>`+
+  `<rect y="186" width="320" height="14" fill="#9aa3ad"/><ellipse cx="290" cy="186" rx="26" ry="6" fill="#4fa8ff" ${st()}/><path d="M290 186v-16" stroke="#4fa8ff" stroke-width="5"/><circle cx="290" cy="168" r="4" fill="#4fa8ff"/>`;
+  if(!o)s+=`<g class="wob" style="transform-origin:160px 0px"><path id="r1" d="M159 0v86" stroke="#c8a165" stroke-width="2"/><path id="r2" d="M161 0v86" stroke="#c8a165" stroke-width="2"/><path id="r3" d="M163 0v86" stroke="#a88145" stroke-width="2"/><g id="fray" transform="translate(161 38)"><path d="M0 0l-6-4M0 0l6-3M0 2l-5 5M0 2l6 4" stroke="#c8a165" stroke-width="1.8"/></g><g transform="translate(161 116)">${guy('scared')}</g></g>${sweat(186,82)}`;
+  else if(o==='win')s+=`<path d="M161 0v30" stroke="#c8a165" stroke-width="3"/>`+heroFly(130,100,.55,-20)+`<g transform="translate(176 108)">${guy('happy')}</g>`+heart(200,70)+word(250,40,'GOTCHA!',28);
+  else if(soft)s+=heroFly(150,70,.5,-10)+`<g transform="translate(150 140)">${guy('scared')}</g>`+word(250,40,'HANG ON!',26);
+  else s+=`<path d="M161 0v20" stroke="#c8a165" stroke-width="3"/><g transform="translate(290 180) scale(.7)">${guy('grumpy')}</g>`+drops(270,150)+word(200,110,'SPLASH!',30,-6,'#8fd8ff');
+  return s},
+ move(p,g){g('r3').setAttribute('opacity',p<.4?1:0);g('r2').setAttribute('opacity',p<.75?1:0);g('fray').setAttribute('transform',`translate(161 38) scale(${(1+p*1.5).toFixed(2)})`)}},
+
+{key:'astronaut',name:'Astronaut floating away',
+ peril:'An astronaut’s safety line snapped! She’s drifting into space and running out of air!',
+ win:'{hero} tows the astronaut back to the space station with oxygen to spare.',
+ lose:'Too late... the astronaut floated off and is now a tiny dot among the stars.',
+ soft:'{hero} caught her just in time, but forgot his own helmet and had to wear a fishbowl.',
+ art(o,soft){let s=bg('#0b0620','#2a1a5e')+`<g class="tw">${[[30,20],[80,60],[130,14],[170,48],[290,150],[240,170],[110,110],[20,130],[300,20],[200,120]].map(([a,b],i)=>`<circle cx="${a}" cy="${b}" r="${i%3?1.3:2}" fill="#fff"/>`).join('')}</g>`+
+  `<circle cx="40" cy="250" r="96" fill="#2c7be5" ${K}/><path d="M-10 170q30-10 40 10t40 0M60 176q20 10 30 30" stroke="#2bb673" stroke-width="14" fill="none" stroke-linecap="round"/>`+
+  `<rect x="230" y="58" width="60" height="26" rx="10" fill="#d0d6de" ${K}/><rect x="252" y="46" width="16" height="50" rx="4" fill="#b5bec9" ${K}/><rect x="200" y="62" width="28" height="18" fill="#2d4fa8" ${st()}/><rect x="292" y="62" width="28" height="18" fill="#2d4fa8" ${st()}/><path d="M207 62v18M214 62v18M221 62v18M299 62v18M306 62v18M313 62v18" stroke="#6f8ee0" stroke-width="1.2"/>`;
+  if(!o)s+=`<path d="M240 84q-10 18-4 30" stroke="#ffd23f" stroke-width="2" fill="none" stroke-dasharray="4 3"/><rect x="12" y="12" width="64" height="14" rx="4" fill="#111" stroke="#fff" stroke-width="1.5"/><rect id="o2" x="14" y="14" width="60" height="10" rx="3" fill="#2bd37a"/><text x="80" y="24" font-family="Nunito,sans-serif" font-weight="800" font-size="11" fill="#fff">AIR</text><g id="mv" transform="translate(200 116)"><g class="wob">${astro(0,0,.8,'scared')}</g></g>`;
+  else if(o==='win')s+=astro(220,120,.75,'happy')+`<path d="M200 106q-30-10-50-30" stroke="#ffd23f" stroke-width="2.5" fill="none"/>`+heroFly(140,80,.5,-40)+heart(250,110)+word(110,150,'DOCKED!',28);
+  else if(soft)s+=astro(220,120,.75,'happy')+heroStand(140,110,.5)+`<circle cx="140" cy="90" r="14" fill="#bfe9ff" opacity=".4" ${st(2.5)}/>`+word(110,160,'GLUB?',26);
+  else s+=`<g class="bob">${astro(46,40,.25,'scared')}</g>`+word(160,130,'HELLOOO?',28,-6,'#d6d6ff');
+  return s},
+ move(p,g){g('mv').setAttribute('transform',`translate(${(200-p*110).toFixed(1)} ${(116-p*66).toFixed(1)}) rotate(${(-p*140).toFixed(0)}) scale(${(1-p*.45).toFixed(2)})`);const o2=g('o2');o2.setAttribute('width',(60*(1-p)).toFixed(1));o2.setAttribute('fill',p>.7?'#ef2b2d':p>.4?'#ffb02e':'#2bd37a')}},
+
+{key:'chef',name:'Chef and the giant soup pot',
+ peril:'The chef slipped on a banana peel and is sliding toward a giant pot of bubbling soup!',
+ win:'{hero} grabs the chef by his apron strings. Soup’s on, and the chef isn’t in it!',
+ lose:'Too late... GLOOP! The chef fell into the soup. He climbed out, but now it’s chef soup. Gross!',
+ soft:'{hero} caught the chef just in time, but got a ladle of hot soup dumped on his head.',
+ art(o,soft){const chef=m=>person(0,0,1,m,{shirt:'#fff',pants:'#333',extra:chefHat});
+  const pot=`<path d="M136 132h108l-8 44h-92z" fill="#333" ${K}/><ellipse cx="190" cy="132" rx="56" ry="9" fill="#7ec850" ${K}/><rect x="126" y="130" width="12" height="7" rx="3" fill="#555" ${st(1.5)}/><rect x="242" y="130" width="12" height="7" rx="3" fill="#555" ${st(1.5)}/><path d="M150 180h80" stroke="#ff6a00" stroke-width="6" stroke-linecap="round"/>`;
+  let s=bg('#fff4e0','#ffe0b2')+`<g stroke="#f2d3a0" stroke-width="1.5">${[30,60,90].map(y=>`<path d="M0 ${y}h320"/>`).join('')}${[40,80,120,160,200,240,280].map(x=>`<path d="M${x} 0v120"/>`).join('')}</g><rect y="176" width="320" height="24" fill="#bfa080"/><path d="M0 176h320" stroke="#111" stroke-width="2"/>`+
+  `<path d="M260 0v20M290 0v26" stroke="#555" stroke-width="2"/><circle cx="260" cy="32" r="12" fill="#6b6b6b" ${K}/><circle cx="290" cy="40" r="14" fill="#6b6b6b" ${K}/>`+pot;
+  if(!o)s+=`<g id="bub"><g class="tw"><circle cx="172" cy="128" r="5" fill="#a6e07a" ${st(1.5)}/><circle cx="200" cy="126" r="6" fill="#a6e07a" ${st(1.5)}/><circle cx="218" cy="130" r="4" fill="#a6e07a" ${st(1.5)}/></g></g><g class="bob"><path d="M170 112q-6-10 0-20q6-10 0-20M200 108q-6-10 0-20q6-10 0-20" stroke="#fff" stroke-width="4" fill="none" opacity=".8" stroke-linecap="round"/></g><path d="M70 172q8-8 14 0q-6-3-14 0z" fill="#ffe14d" ${st(1.5)}/><g id="mv"><g class="wob"><g transform="translate(90 140)">${chef('scared')}</g></g></g>`;
+  else if(o==='win')s+=`<g transform="translate(108 158)">${chef('happy')}</g>`+heroStand(60,138,.5)+`<path d="M78 128l20 8" stroke="#111" stroke-width="2"/>`+heart(108,86)+word(240,70,'YUM!',32);
+  else if(soft)s+=`<g transform="translate(108 158)">${chef('happy')}</g>`+heroStand(60,138,.5)+`<circle cx="58" cy="106" r="7" fill="#7ec850"/><circle cx="66" cy="114" r="5" fill="#7ec850"/><path d="M52 104q6-8 14 0" stroke="#7ec850" stroke-width="5" fill="none"/>`+word(240,70,'SPLORT!',28,6,'#a6e07a');
+  else s+=`<g transform="translate(190 150)">${person(0,0,1,'grumpy',{shirt:'#fff',noLegs:1,extra:chefHat+'<circle cx="-5" cy="-30" r="3" fill="#7ec850"/><circle cx="6" cy="-24" r="4" fill="#7ec850"/>'})}</g><path d="M138 136h104l-6 40h-92z" fill="#333" ${K}/><path d="M138 136q52 10 104 0" stroke="#7ec850" stroke-width="4" fill="none"/>`+word(100,70,'GLOOP!',32,-8,'#a6e07a');
+  return s},
+ move(p,g){g('mv').setAttribute('transform',`translate(${(p*44).toFixed(1)} 0) rotate(${(p*38).toFixed(1)} 90 158)`);g('bub').setAttribute('transform',`translate(190 128) scale(${(1+p*.8).toFixed(2)}) translate(-190 -128)`)}},
+
+{key:'clam',name:'Diver and the giant clam',
+ peril:'A giant clam is slowly closing on a diver’s foot at the bottom of the sea!',
+ win:'{hero} pries the clam open and the diver swims free. Bonus: a giant pearl!',
+ lose:'Too late... CLAMP! The giant clam shut tight, and the diver didn’t make it.',
+ soft:'{hero} pulled the diver free just in time, but the clam kept one of his flippers.',
+ art(o,soft){const diver=(m,flip=true)=>person(0,0,.85,m,{shirt:'#263238',pants:'#263238',skin:'#f1c27d',hair:'#5a3a1a',extra:diverMask+(flip?'':'')});
+  const shell=(a,id,pearl)=>`<path d="M110 168q60 30 120 0z" fill="#f4a3b8" ${K}/>${pearl?'<circle cx="172" cy="162" r="6" fill="#fff" stroke="#111" stroke-width="1.5"/>':''}<g ${id?'id="'+id+'" ':''}transform="rotate(${a} 110 168)"><path d="M110 168q60-54 120 0z" fill="#f7b6c8" ${K}/><path d="M130 162q10-22 20-30M150 158q12-26 20-34M175 158q8-24 12-36M200 162q4-18 2-30" stroke="#d27a94" stroke-width="2" fill="none"/></g>`;
+  let s=bg('#1786c2','#06324f')+`<g fill="#fff" opacity=".08"><path d="M40 0l30 0-60 200h-30z"/><path d="M150 0l24 0-30 200h-30z"/><path d="M250 0l20 0 20 200h-30z"/></g><path d="M0 172q40-8 80 0t80 0 80 0 80 0V200H0z" fill="#e8d08a"/>`+
+  `<g class="wob"><path d="M30 176q-10-30 4-60q-10-20 0-40" stroke="#2e8b57" stroke-width="7" fill="none" stroke-linecap="round"/></g><g class="wob"><path d="M290 176q10-26-2-50q8-20-2-36" stroke="#3fae6a" stroke-width="7" fill="none" stroke-linecap="round"/></g><g class="bob"><path d="M60 50q10-8 20 0q-10 8-20 0zM80 50l8-6v12z" fill="#ffd23f" ${st(1.5)}/><path d="M250 30q8-6 16 0q-8 6-16 0zM266 30l6-5v10z" fill="#ff8a00" ${st(1.5)}/></g>`;
+  if(!o)s+=`<path d="M196 104l-4 56" stroke="#263238" stroke-width="7" stroke-linecap="round"/><path d="M186 160l10 4 6-6z" fill="#ffd23f" ${st(1.5)}/>`+shell(-50,'lid',1)+`<g class="wob"><g transform="translate(200 104) rotate(-15)">${diver('scared')}</g></g>${bubbles(214,62)}`;
+  else if(o==='win')s+=shell(-60)+`<circle cx="172" cy="160" r="8" fill="#fff" ${st(1.5)}/>`+burst(172,160,14,'#fff6c0')+`<g transform="translate(236 100)">${diver('happy')}</g>`+heroStand(110,104,.48)+heart(236,50)+word(100,40,'PEARL!',28);
+  else if(soft)s+=shell(-4)+`<path d="M226 164l16-4 2 8z" fill="#ffd23f" ${st(1.5)}/><g transform="translate(240 96)">${diver('grumpy')}</g>`+heroStand(110,104,.48)+word(150,40,'CHOMP!',30);
+  else s+=shell(0)+bubbles(170,140)+word(170,70,'CLAMP!',32,-6,'#cfe8ff');
+  return s},
+ move(p,g){g('lid').setAttribute('transform',`rotate(${(-50+p*44).toFixed(1)} 110 168)`)}},
+
+{key:'castle',name:'Sandcastle vs. the tide',
+ peril:'The tide is coming in fast and it’s about to wash away the best sandcastle on the beach!',
+ win:'{hero} builds a sand wall in a flash. The castle stands, and the crab claps its claws.',
+ lose:'Too late... SPLOOSH! A big wave flattened the sandcastle into a lump.',
+ soft:'{hero} built a wall just in time, but one tower got washed away and he’s soaked.',
+ art(o,soft){const crab=(x,y,m)=>`<g transform="translate(${x} ${y})"><path d="M-14-2l-8-10M14-2l8-10" stroke="#e8302e" stroke-width="4" stroke-linecap="round"/><circle cx="-23" cy="-13" r="5" fill="#e8302e" ${st(1.5)}/><circle cx="23" cy="-13" r="5" fill="#e8302e" ${st(1.5)}/><ellipse rx="15" ry="9" fill="#e8302e" ${K}/><path d="M-5-8v-6M5-8v-6" stroke="#111" stroke-width="1.5"/>${eyes(5,-15,m,2.8)}</g>`;
+  let s=bg('#8fd3ff','#e6f7ff')+(o==='win'?rays(180,120):'')+`<circle cx="50" cy="30" r="16" fill="#ffd23f" ${K}/>`+cloud(230,30,.8)+`<rect y="70" width="320" height="40" fill="#2f8fd6"/><rect y="106" width="320" height="94" fill="#f3d58a"/>`;
+  const wave=`<rect x="0" y="94" width="320" height="22" fill="#e0c070"/><path d="M0 116q10-6 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0V90H0z" fill="#4aa3e0"/><path d="M0 116q10-6 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#fff" stroke-width="4" fill="none"/>`;
+  if(!o)s+=`<g id="wv">${wave}</g>`+castle(180,168)+`<g class="wob">${crab(110,170,'scared')}</g>`;
+  else if(o==='win')s+=wave+`<path d="M100 150q80-14 160 0v8q-80-12-160 0z" fill="#d9b860" ${K}/>`+castle(180,168)+crab(110,174,'happy')+heroStand(270,140,.46)+word(90,60,'BUILT IT!',28);
+  else if(soft)s+=`<g transform="translate(0 20)">${wave}</g>`+`<path d="M100 150q80-14 160 0v8q-80-12-160 0z" fill="#d9b860" ${K}/>`+castle(180,168,2)+crab(110,174,'happy')+heroStand(270,140,.46)+drops(262,98)+word(90,60,'SPLASH!',28,-8,'#8fd8ff');
+  else s+=`<g transform="translate(0 46)">${wave}</g><path d="M140 170q40-30 80 0z" fill="#e8c46a" ${K}/><path d="M180 152v-18" stroke="#111" stroke-width="1.5"/><path d="M180 134l12 4-12 4z" fill="#3d8bfd"/>`+crab(110,176,'scared')+word(220,70,'SPLOOSH!',30,6,'#8fd8ff');
+  return s},
+ move(p,g){g('wv').setAttribute('transform',`translate(0 ${(p*40).toFixed(1)})`)}},
+
+{key:'cake',name:'Birthday cake vs. the dog',
+ peril:'A drooling dog is sneaking up on the birthday cake!',
+ win:'{hero} lifts the cake to safety and gives the dog a biscuit instead. Happy birthday!',
+ lose:'Too late... CHOMP! The dog ate the whole birthday cake.',
+ soft:'{hero} saved half the cake, but the other half ended up on his face.',
+ art(o,soft){let s=bg('#fde4ef','#f7c9dc')+`<g fill="#fff" opacity=".5">${[[30,30],[90,60],[150,24],[210,56],[270,28],[60,100],[240,96]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="5"/>`).join('')}</g><path d="M40 20q40 20 80 0t80 0 80 0" stroke="#ff7aa8" stroke-width="2" fill="none"/>${[60,100,140,180,220,260].map((x,i)=>`<path d="M${x} ${i%2?22:26}l-6 12h12z" fill="${['#ffd23f','#3d8bfd','#2bb673'][i%3]}" ${st(1)}/>`).join('')}`+
+  `<rect y="172" width="320" height="28" fill="#c58b55"/><path d="M0 172h320" stroke="#111" stroke-width="2"/><rect x="160" y="124" width="140" height="8" fill="#8b5a2b" ${K}/><path d="M170 132v40M290 132v40" stroke="#6b4226" stroke-width="6"/>`;
+  if(!o)s+=cake(226,122)+`<g id="mv" transform="translate(20 150)"><g class="wob">${dog(0,0,.9)}</g></g>`;
+  else if(o==='win')s+=heroStand(232,128,.5)+cake(232,80,.6)+dog(90,150,.9,'happy')+`<path d="M152 140h14" stroke="#e8c890" stroke-width="7" stroke-linecap="round"/>`+word(110,70,'NOT TODAY!',26);
+  else if(soft)s+=cake(226,122,1,true)+heroStand(140,128,.5)+`<circle cx="136" cy="100" r="6" fill="#fff"/><circle cx="146" cy="96" r="5" fill="#ff9ec7"/>`+dog(70,150,.8,'frosted')+word(250,70,'SPLAT!',30,8);
+  else s+=`<ellipse cx="226" cy="122" rx="38" ry="5" fill="#fff" ${st(2)}/><circle cx="210" cy="118" r="2" fill="#ff9ec7"/><circle cx="240" cy="119" r="2" fill="#fff4e0"/>`+dog(140,150,.9,'frosted')+word(90,70,'CHOMP!',32);
+  return s},
+ move(p,g){g('mv').setAttribute('transform',`translate(${(20+p*100).toFixed(1)} 150)`)}},
+
+{key:'snowman',name:'Snowman vs. the sun',
+ peril:'The sun is blazing and the snowman is melting fast!',
+ win:'{hero} shades the snowman with a giant umbrella. Cool as ice!',
+ lose:'Too late... the snowman melted into a puddle. Only a carrot, two coals and a hat are left.',
+ soft:'{hero} saved the snowman just in time, but he’s a lot shorter now.',
+ art(o,soft){const snow=(m)=>`<ellipse cx="160" cy="152" rx="27" ry="25" fill="#fff" ${K}/><circle cx="160" cy="112" r="19" fill="#fff" ${K}/><path d="M142 110l-22-12M178 110l22-12" stroke="#6b4226" stroke-width="3" stroke-linecap="round"/><path d="M144 98q16 8 32 0v6q-16 8-32 0z" fill="#ef2b2d" ${st(1.5)}/><circle cx="160" cy="116" r="2.2" fill="#111"/><circle cx="160" cy="126" r="2.2" fill="#111"/><circle cx="160" cy="82" r="15" fill="#fff" ${K}/><rect x="148" y="58" width="24" height="12" fill="#222" ${st(1.5)}/><rect x="142" y="68" width="36" height="4" fill="#222" ${st(1.5)}/><g transform="translate(160 82)">${eyes(5,-3,m,3)}${brows(5,-8,m)}</g><path d="M160 86l14 3-14 3z" fill="#ff8a00" ${st(1.2)}/>`;
+  const sun=`<circle r="22" fill="#ffb800" ${K}/><g stroke="#ffb800" stroke-width="4" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<path d="M0-28v-8" transform="rotate(${a})"/>`).join('')}</g><rect x="-14" y="-6" width="11" height="7" rx="2" fill="#111"/><rect x="3" y="-6" width="11" height="7" rx="2" fill="#111"/><path d="M-3-3h6" stroke="#111" stroke-width="2"/><path d="M-7 8q7 5 14 0" stroke="#111" stroke-width="2" fill="none"/>`;
+  let s=bg('#bfe3ff','#f2fbff')+`<path d="M30 160l20-50 20 50zM80 160l14-34 14 34zM250 160l18-44 18 44z" fill="#2e8b57" ${st(1.5)}/><rect y="160" width="320" height="40" fill="#fff"/><path d="M0 160q80-8 160 0t160 0" stroke="#cfe3f5" stroke-width="3" fill="none"/>`;
+  if(!o)s+=`<g id="sun" transform="translate(270 36)"><g class="bob">${sun}</g></g><ellipse id="pud" cx="160" cy="178" rx="26" ry="4" fill="#a6d8ff" opacity=".8"/><g id="sm"><g class="wob">${snow('scared')}</g></g>${drops(186,120)}`;
+  else if(o==='win')s+=`<g transform="translate(270 36)">${sun}</g>`+snow('happy')+heroStand(222,128,.5)+`<path d="M110 50q60-40 120 0z" fill="#3d8bfd" ${K}/><path d="M170 30v20M170 50v62" stroke="#111" stroke-width="3"/>`+word(70,60,'CHILL!',30);
+  else if(soft)s+=`<g transform="translate(270 36)">${sun}</g><g transform="translate(160 176) scale(.68) translate(-160 -176)">${snow('grumpy')}</g>`+heroStand(222,128,.5)+`<path d="M110 70q60-40 120 0z" fill="#3d8bfd" ${K}/>`+word(70,60,'SHRUNK!',28);
+  else s+=`<g transform="translate(270 36) scale(1.5)">${sun}</g><ellipse cx="160" cy="176" rx="60" ry="8" fill="#a6d8ff" ${st(1.5)}/><path d="M150 172l20 3-20 3z" fill="#ff8a00" ${st(1.2)}/><circle cx="132" cy="176" r="3" fill="#111"/><circle cx="188" cy="175" r="3" fill="#111"/><rect x="176" y="160" width="24" height="12" fill="#222" ${st(1.5)} transform="rotate(14 188 166)"/>`+word(120,100,'DRIP...',28,-6,'#cfe8ff');
+  return s},
+ move(p,g){g('sm').setAttribute('transform',`translate(160 177) scale(1 ${(1-p*.42).toFixed(3)}) translate(-160 -177)`);g('pud').setAttribute('rx',(26+p*34).toFixed(1));g('sun').setAttribute('transform',`translate(270 36) scale(${(1+p*.7).toFixed(2)})`)}},
+
+{key:'library',name:'Leaking library roof',
+ peril:'The library roof is leaking right over a tower of books, and the drip is turning into a gush!',
+ win:'{hero} flies up and plugs the leak. Not a single page got wet!',
+ lose:'Too late... SPLOSH! The books are soaked. Soggy stories everywhere.',
+ soft:'{hero} covered the books just in time, but a few got splashed and he’s dripping wet.',
+ art(o,soft){const books=Array.from({length:8},(_,i)=>`<rect x="${136+(i%3)*3-(i%2)*4}" y="${168-i*9}" width="${48-(i%3)*4}" height="9" fill="${['#ef2b2d','#3d8bfd','#2bb673','#ffd23f','#9b59b6','#ff8a00','#1abc9c','#e84393'][i]}" ${st(1.5)}/>`).join('');
+  let s=bg('#f6e7cf','#e8d2ad')+`<rect x="10" y="20" width="90" height="150" fill="#8b5a2b" ${K}/><rect x="220" y="20" width="90" height="150" fill="#8b5a2b" ${K}/>`+[20,220].map(x=>[34,70,106,142].map(y=>`<g>${Array.from({length:9},(_,i)=>`<rect x="${x+6+i*9}" y="${y+(i%3)*2}" width="8" height="${26-(i%3)*2}" fill="${['#c0392b','#2980b9','#27ae60','#f39c12','#8e44ad'][(i+y)%5]}"/>`).join('')}<path d="M${x} ${y+28}h90" stroke="#111" stroke-width="2"/></g>`).join('')).join('')+
+  `<rect y="176" width="320" height="24" fill="#a0652d"/><path d="M0 176h320" stroke="#111" stroke-width="2"/><path d="M140 0l8 6-6 4 10 4" stroke="#5a3a1a" stroke-width="3" fill="none"/>`;
+  if(!o)s+=`<ellipse id="pud" cx="160" cy="178" rx="10" ry="3" fill="#4fa8ff" opacity=".8"/><g class="wob">${books}</g><path id="drip" d="M152 12V96" stroke="#4fa8ff" stroke-width="2" stroke-linecap="round" opacity=".85"/><g class="tw"><path d="M146 40q-3 5 0 7q3-2 0-7zM158 60q-3 5 0 7q3-2 0-7z" fill="#4fa8ff"/></g>`;
+  else if(o==='win')s+=books+heroFly(150,40,.48,-10)+`<circle cx="148" cy="8" r="6" fill="#c98b4f" ${st(1.5)}/>`+word(110,120,'PLUGGED!',26);
+  else if(soft)s+=books+heroStand(214,132,.5)+`<path d="M120 86q40-30 80 0z" fill="#ef2b2d" ${K}/><path d="M200 86v40" stroke="#111" stroke-width="3"/>`+drops(210,70)+word(90,60,'DRIP DROP!',24);
+  else s+=`<ellipse cx="160" cy="180" rx="90" ry="8" fill="#4fa8ff" opacity=".8"/>`+Array.from({length:6},(_,i)=>`<rect x="${70+i*30}" y="${168+(i%2)*4}" width="26" height="8" fill="${['#7a3a3a','#3a5a7a','#3a6a4a','#8a7a3a','#5a3a6a','#8a5a3a'][i]}" ${st(1.5)} transform="rotate(${i%2?8:-6} ${83+i*30} 172)"/>`).join('')+`<path d="M152 12V170" stroke="#4fa8ff" stroke-width="10" opacity=".7"/>`+word(240,90,'SPLOSH!',30,6,'#8fd8ff');
+  return s},
+ move(p,g){g('drip').setAttribute('stroke-width',(2+p*12).toFixed(1));g('pud').setAttribute('rx',(10+p*50).toFixed(1))}},
+
+{key:'volcano',name:'Science fair volcano',
+ peril:'The science fair volcano is bubbling over and the foam is heading for the judges!',
+ win:'{hero} pops a cork in the volcano right on time. Blue ribbon!',
+ lose:'Too late... KA-BLOOP! The judges are covered in foam from head to toe.',
+ soft:'{hero} blocked the foam just in time... with his whole body. He’s a foam monster now.',
+ art(o,soft){const vol=`<path d="M100 140l28-46h24l28 46z" fill="#8b5a2b" ${K}/><path d="M128 94q12 6 24 0" stroke="#111" stroke-width="2" fill="#5a3a1a"/><path d="M112 128l10-6M160 118l8 8" stroke="#6b4226" stroke-width="2"/>`;
+  const judge=(x,m,c,foam)=>person(x,134,.8,m,{shirt:c,hair:'#666',extra:`<rect x="10" y="-16" width="12" height="14" fill="#fff" ${st(1.5)}/>`+(foam?'<circle cx="-4" cy="-38" r="9" fill="#fff"/><circle cx="6" cy="-32" r="8" fill="#ffd6e7"/><circle cx="0" cy="-12" r="9" fill="#fff"/>':'')});
+  let s=bg('#ffe9b0','#ffd27a')+`<rect x="40" y="10" width="240" height="26" rx="4" fill="#3d5afe" ${K}/><text x="160" y="30" font-family="Bangers,Impact,sans-serif" font-size="18" fill="#fff" text-anchor="middle">SCIENCE FAIR</text><rect y="172" width="320" height="28" fill="#c9a26b"/><path d="M0 172h320" stroke="#111" stroke-width="2"/>`+
+  `<rect x="70" y="140" width="140" height="8" fill="#fff" ${K}/><path d="M80 148v24M200 148v24" stroke="#555" stroke-width="5"/>`+person(46,148,.75,o==='win'?'happy':'scared',{shirt:'#2bb673',hair:'#3a2a1a'});
+  if(!o)s+=`<g class="wob">${vol}</g><g id="foam" transform="translate(140 94) scale(.3)"><g class="bob"><path d="M-30 0q-10-26 10-30q6-20 24-10q20-8 22 12q18 6 6 28z" fill="#fff" ${st(2.5)}/><circle cx="-8" cy="-14" r="6" fill="#ffd6e7"/><circle cx="12" cy="-6" r="5" fill="#ffd6e7"/></g></g>`+judge(244,'scared','#7a7a8c')+judge(282,'scared','#9b59b6');
+  else if(o==='win')s+=vol+`<rect x="133" y="82" width="14" height="12" rx="2" fill="#c98b4f" ${st(1.5)}/>`+`<circle cx="180" cy="134" r="8" fill="#3d8bfd" ${st(1.5)}/><path d="M176 140l-3 10M184 140l3 10" stroke="#3d8bfd" stroke-width="4"/>`+judge(244,'happy','#7a7a8c')+judge(282,'happy','#9b59b6')+heroStand(110,70,.42)+word(230,60,'BLUE RIBBON!',22);
+  else if(soft)s+=vol+heroStand(196,118,.48)+`<circle cx="190" cy="92" r="10" fill="#fff"/><circle cx="204" cy="106" r="9" fill="#ffd6e7"/><circle cx="192" cy="124" r="10" fill="#fff"/>`+judge(250,'happy','#7a7a8c')+judge(288,'happy','#9b59b6')+word(100,60,'FOAMY!',28);
+  else s+=vol+`<path d="M130 94q40-40 120 30" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round"/>`+judge(244,'grumpy','#7a7a8c',1)+judge(282,'grumpy','#9b59b6',1)+word(110,70,'KA-BLOOP!',30);
+  return s},
+ move(p,g){g('foam').setAttribute('transform',`translate(140 ${(94-p*10).toFixed(1)}) scale(${(.3+p*1.5).toFixed(2)})`)}},
+
+{key:'dam',name:'The cracking dam',
+ peril:'Cracks are spreading across the dam above a sleepy town!',
+ win:'{hero} holds the dam together with his bare hands until the repair crew arrives.',
+ lose:'Too late... the dam burst and the whole town turned into a water park. Everyone’s in inner tubes!',
+ soft:'{hero} patched it just in time with a giant bandage, but he got completely soaked.',
+ art(o,soft){const town=(sl)=>[[200,'#e74c3c'],[236,'#3d8bfd'],[272,'#ffd23f']].map(([x,c])=>`<rect x="${x}" y="150" width="28" height="26" fill="#fff4e0" ${K}/><path d="M${x-4} 152l18-16 18 16z" fill="${c}" ${K}/>`).join('')+(sl?`<g class="tw"><text x="250" y="130" font-family="Bangers,Impact,sans-serif" font-size="14" fill="#555">Zzz</text></g>`:'');
+  const dam=`<path d="M108 52h32l18 124h-68z" fill="#b5b5b5" ${K}/><path d="M104 80h40M100 110h48M96 140h56" stroke="#999" stroke-width="2"/>`;
+  let s=bg('#a6d8ff','#e6f5ff')+`<path d="M0 90l50-50 40 40 50-60 60 60 60-40 60 50V200H0z" fill="#9aa8b8"/><path d="M170 120l40-30 50 40 60-30V200H170z" fill="#7cc966"/><rect y="176" width="320" height="24" fill="#6fbf5a"/><rect y="56" width="112" height="120" fill="#2f7fd8"/><path d="M0 56q20-6 40 0t40 0 32 0" stroke="#bfe6ff" stroke-width="2.5" fill="none"/>`;
+  if(!o)s+=dam+`<path id="cr" d="M124 60l8 20-10 16 14 18-6 22 12 18" stroke="#333" stroke-width="2.5" fill="none" stroke-dasharray="120" stroke-dashoffset="120"/><g id="sp" opacity="0"><path d="M140 100q20-4 30 10M144 130q22-2 30 14M136 76q16 0 24 10" stroke="#4fa8ff" stroke-width="4" fill="none" stroke-linecap="round"/></g>`+town(1);
+  else if(o==='win')s+=dam+heroStand(168,130,.5)+town(1)+word(250,60,'HOLD!',32);
+  else if(soft)s+=dam+`<path d="M116 96l24 20M140 96l-24 20" stroke="#f3c79a" stroke-width="12" stroke-linecap="round"/>`+heroStand(172,130,.5)+drops(164,90)+town(1)+word(250,60,'PATCHED!',26);
+  else s+=`<path d="M108 52h10l-6 124h-22zM130 52h10l18 124h-20z" fill="#b5b5b5" ${K}/><rect x="110" y="150" width="210" height="50" fill="#2f7fd8" opacity=".9"/>`+town(0)+`<circle cx="220" cy="168" r="8" fill="none" stroke="#ff7aa8" stroke-width="5"/><circle cx="270" cy="172" r="8" fill="none" stroke="#ffd23f" stroke-width="5"/><path d="M290 176q-10-30 10-40" stroke="#ef2b2d" stroke-width="5" fill="none"/>`+word(220,90,'SPLOOSH!',30,6,'#8fd8ff');
+  return s},
+ move(p,g){g('cr').setAttribute('stroke-dashoffset',(120*(1-p)).toFixed(0));g('sp').setAttribute('opacity',Math.max(0,p*1.4-.3).toFixed(2))}},
+
+{key:'rocket',name:'Rocket with a stowaway',
+ peril:'The rocket is counting down to launch and the janitor is still inside!',
+ win:'{hero} pulls the janitor out at the last second. The launch is postponed.',
+ lose:'Too late... BLASTOFF! The janitor is waving from outer space. He brought his mop.',
+ soft:'{hero} got the janitor out just in time, but the rocket exhaust singed his mustache.',
+ art(o,soft){const jan=(x,y,s,m)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="11" fill="#f1c27d" ${K}/>${capHat.replace(/-35/g,'-9').replace(/-36/g,'-10').replace(/-45/g,'-19')}${eyes(4,-1,m,3)}${brows(4,-6,m)}<path d="M-6 5q6-3 12 0" stroke="#5a3a1a" stroke-width="3"/></g>`;
+  const rk=(win)=>`<path d="M186 62q14-40 28 0z" fill="#ef2b2d" ${K}/><rect x="186" y="60" width="28" height="90" rx="4" fill="#f4f4f4" ${K}/><path d="M186 120l-16 30h16zM214 120l16 30h-16z" fill="#ef2b2d" ${K}/><circle cx="200" cy="88" r="10" fill="#bfe9ff" ${st(2.5)}/>${win?'':jan(200,89,.75,'scared')}`;
+  let s=bg('#9fd8ff','#e6f7ff')+cloud(80,40,.8)+`<rect y="176" width="320" height="24" fill="#8a8f99"/><rect x="160" y="150" width="80" height="26" fill="#555" ${K}/><path d="M246 176V40M266 176V40M246 60l20 20M266 60l-20 20M246 100l20 20M266 100l-20 20M246 140l20 20M266 140l-20 20" stroke="#e67e22" stroke-width="4"/>`+
+  `<rect x="20" y="30" width="78" height="54" rx="6" fill="#111" ${K}/>`;
+  if(!o)s+=`<text id="cd" x="59" y="74" font-family="Bangers,Impact,sans-serif" font-size="40" fill="#ffd23f" text-anchor="middle">10</text><g class="wob">${rk()}</g><g id="smk" transform="translate(200 152) scale(.3)"><circle cx="-24" cy="0" r="16" fill="#ddd"/><circle cx="0" cy="-4" r="20" fill="#eee"/><circle cx="24" cy="0" r="16" fill="#ddd"/></g>`;
+  else if(o==='win')s+=`<text x="59" y="70" font-family="Bangers,Impact,sans-serif" font-size="26" fill="#2bd37a" text-anchor="middle">HOLD</text>`+rk(1)+heroStand(110,140,.46)+person(140,158,.75,'happy',{shirt:'#3d5afe',extra:capHat})+word(250,30,'PHEW!',28);
+  else{s+=`<text x="59" y="74" font-family="Bangers,Impact,sans-serif" font-size="40" fill="#ef2b2d" text-anchor="middle">0</text><g class="bob"><circle cx="186" cy="160" r="18" fill="#ddd"/><circle cx="214" cy="156" r="22" fill="#eee"/></g><g transform="translate(70 -70) rotate(20 200 100)">${rk(!0)}${soft?'':jan(200,89,.75,'scared')}<path d="M190 150q10 40 20 0z" fill="#ff8a00" ${st(1.5)}/></g>`;
+   s+=soft?heroStand(110,140,.46)+person(140,158,.75,'grumpy',{shirt:'#3d5afe',extra:capHat+'<circle cx="-6" cy="-44" r="5" fill="#888"/><circle cx="4" cy="-48" r="6" fill="#999"/>'})+word(80,120,'SIZZLE!',26):word(100,130,'BLASTOFF!',30)}
+  return s},
+ move(p,g){g('cd').textContent=Math.max(1,10-Math.floor(p*10));g('smk').setAttribute('transform',`translate(200 152) scale(${(.3+p*1.2).toFixed(2)})`)}},
+
+{key:'ferris',name:'Runaway Ferris wheel',
+ peril:'The Ferris wheel is spinning faster and faster, and the riders are screaming!',
+ win:'{hero} grabs the center of the wheel and brings it to a gentle stop. The riders cheer!',
+ lose:'Too late... the Ferris wheel broke loose and rolled away down Main Street. WHEEEE!',
+ soft:'{hero} stopped the wheel just in time, but every single rider is dizzy.',
+ art(o,soft){const wheel=(face)=>`<circle cx="160" cy="96" r="70" fill="none" stroke="#fff" stroke-width="5"/><circle cx="160" cy="96" r="70" fill="none" stroke="#111" stroke-width="1.5"/>${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4,x=160+Math.cos(a)*70,y=96+Math.sin(a)*70;return `<path d="M160 96L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#fff" stroke-width="3"/><rect x="${(x-10).toFixed(1)}" y="${(y-6).toFixed(1)}" width="20" height="16" rx="4" fill="${['#ef2b2d','#3d8bfd','#ffd23f','#2bb673'][i%4]}" ${st(1.8)}/><circle cx="${x.toFixed(1)}" cy="${(y+1).toFixed(1)}" r="4" fill="#f1c27d" ${st(1)}/>${face==='dizzy'?`<path d="M${(x-2).toFixed(1)} ${(y+1).toFixed(1)}a2 2 0 1 1 3 0" stroke="#111" stroke-width="1" fill="none"/>`:''}`}).join('')}<g class="tw">${Array.from({length:16},(_,i)=>{const a=i*Math.PI/8;return `<circle cx="${(160+Math.cos(a)*70).toFixed(1)}" cy="${(96+Math.sin(a)*70).toFixed(1)}" r="2" fill="#ffe680"/>`}).join('')}</g><circle cx="160" cy="96" r="9" fill="#ffd23f" ${K}/>`;
+  let s=bg('#5b3fa6','#ff9ec7')+`<g class="tw">${[[30,20],[90,40],[250,20],[300,50],[20,80]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="1.6" fill="#fff"/>`).join('')}</g><rect y="180" width="320" height="20" fill="#6b5096"/>`+
+  `<path d="M10 180l24-36 24 36zM270 180l24-36 24 36z" fill="#ef2b2d" ${st(1.5)}/><path d="M22 180l12-36M46 180l-12-36M282 180l12-36M306 180l-12-36" stroke="#fff" stroke-width="4"/>`+
+  (o==='lose'&&!soft?'':`<path d="M160 96L120 180M160 96L200 180" stroke="#ccc" stroke-width="7"/><path d="M160 96L120 180M160 96L200 180" stroke="#111" stroke-width="1.5"/>`);
+  if(!o)s+=`<g id="wh" class="spin" style="animation-duration:6s">${wheel()}</g><g class="tw">${burst(160,96,14,'#fff6a0',6)}</g>`;
+  else if(o==='win')s+=wheel()+heroStand(160,96,.38)+word(60,40,'STOPPED!',26);
+  else if(soft)s+=wheel('dizzy')+heroStand(160,96,.38)+word(60,40,'DIZZY!',28);
+  else s+=`<path d="M120 180L160 120 200 180" stroke="#ccc" stroke-width="7" fill="none"/><g transform="translate(130 50) rotate(30 160 96) scale(.65)">${wheel()}</g><path d="M180 140h-40M186 120h-50M184 160h-36" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`+word(90,60,'WHEEEE!',30);
+  return s},
+ move(p,g){spd(g('wh'),(6-p*5.5).toFixed(1)+'s')}},
+
+{key:'robot',name:'Giant robot vs. the zoo',
+ peril:'A giant robot is stomping toward the zoo, and every step shakes the ground!',
+ win:'{hero} climbs up and flips the robot’s OFF switch. The animals go back to their naps.',
+ lose:'Too late... STOMP! The robot smashed the zoo gate and the animals stampeded into town.',
+ soft:'{hero} switched it off just in time, but the robot sat down on him first.',
+ art(o,soft){const gate=(broke)=>`<g transform="${broke?'rotate(14 250 176)':''}"><rect x="236" y="96" width="14" height="80" fill="#8b5a2b" ${K}/></g><g transform="${broke?'rotate(-18 304 176)':''}"><rect x="296" y="96" width="14" height="80" fill="#8b5a2b" ${K}/></g>${broke?'':`<path d="M232 100q41-24 82 0v12q-41-22-82 0z" fill="#2bb673" ${K}/><text x="273" y="104" font-family="Bangers,Impact,sans-serif" font-size="14" fill="#fff" text-anchor="middle">ZOO</text>`}`;
+  const animals=`<path d="M272 176v-60" stroke="#f4c542" stroke-width="10"/><circle cx="276" cy="112" r="8" fill="#f4c542" ${K}/><circle cx="270" cy="140" r="2.5" fill="#a0652d"/><circle cx="274" cy="156" r="2.5" fill="#a0652d"/><circle cx="279" cy="111" r="1.6" fill="#111"/><ellipse cx="292" cy="160" rx="16" ry="14" fill="#9aa3ad" ${K}/><path d="M282 166q-4 10 2 12" stroke="#9aa3ad" stroke-width="5" fill="none"/><circle cx="288" cy="156" r="1.8" fill="#111"/>`;
+  let s=bg('#ffd59e','#fff0d6')+`<g fill="#e8c8a0">${[[0,100,30],[34,80,26],[64,108,30],[100,90,24],[130,104,30],[166,86,26],[196,110,24]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${176-y}"/>`).join('')}</g><rect y="176" width="320" height="24" fill="#b5a48a"/><path d="M0 176h320" stroke="#111" stroke-width="2"/>`;
+  if(!o)s+=animals+gate()+`<g id="mv" transform="translate(10 0)"><g class="bob">${robot(0,true)}</g><path d="M-10 182h20M-40 186h20" stroke="#8a7a60" stroke-width="4"/></g>`;
+  else if(o==='win')s+=animals+gate()+`<g transform="rotate(4 125 176)">${robot(90,false)}</g>`+heroStand(150,96,.4)+word(70,50,'CLICK!',30);
+  else if(soft)s+=animals+gate()+`<g transform="translate(0 30) rotate(-3 125 176)">${robot(90,false)}</g>`+`<g class="tw"><circle cx="190" cy="168" r="3" fill="#ffd23f"/><circle cx="200" cy="160" r="3" fill="#ffd23f"/></g>`+word(70,50,'SQUISH!',28);
+  else s+=gate(1)+robot(180,true)+`<g transform="translate(-200 30) scale(.8)"><path d="M272 176v-60" stroke="#f4c542" stroke-width="10"/><circle cx="268" cy="112" r="8" fill="#f4c542" ${K}/></g><g transform="translate(-230 0)"><ellipse cx="292" cy="160" rx="16" ry="14" fill="#9aa3ad" ${K}/><path d="M276 160q-8 6-6 14" stroke="#9aa3ad" stroke-width="5" fill="none"/></g><path d="M100 150h-30M110 164h-34" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`+word(250,60,'STOMP!',32);
+  return s},
+ move(p,g){g('mv').setAttribute('transform',`translate(${(10+p*134).toFixed(1)} 0)`)}}
+];
+SCENES.push(...MORE);
+
 const SC=k=>SCENES.find(s=>s.key===k)||SCENES[0];
 const fill=t=>t.replace(/\{hero\}/g,S.hero||'The hero');
 
@@ -513,6 +851,132 @@ function sound(k){
 async function lock(){try{if('wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){}}
 function unlock(){try{wake&&wake.release()}catch(e){}wake=null}
 
+/* ---------- scenario audio (all synthesized, no files) ---------- */
+const AU={amb:null,next:{}};
+const anow=()=>ctx.currentTime;
+function aout(){if(!ctx._out){ctx._out=ctx.createGain();ctx._out.gain.value=.9;ctx._out.connect(ctx.destination)}return ctx._out}
+function nbuf(){if(!ctx._nb){const b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;ctx._nb=b}return ctx._nb}
+function aenv(g,t,a,d,v){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d)}
+function nz(t0,d,o={}){const t=anow()+t0,s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=nbuf();s.loop=true;f.type=o.type||'bandpass';f.frequency.setValueAtTime(o.f||1000,t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+d);f.Q.value=o.q||1;aenv(g,t,o.a||.01,d,o.v||.3);s.connect(f);f.connect(g);g.connect(aout());s.start(t,Math.random());s.stop(t+d+.05)}
+function sw(f1,f2,t0,d,o={}){const t=anow()+t0,os=ctx.createOscillator(),g=ctx.createGain();os.type=o.type||'sine';os.frequency.setValueAtTime(f1,t);os.frequency.exponentialRampToValueAtTime(f2,t+d);aenv(g,t,o.a||.01,d,o.v||.2);if(o.vib){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=o.vib;lg.gain.value=f1*.06;l.connect(lg);lg.connect(os.frequency);l.start(t);l.stop(t+d+.05)}os.connect(g);g.connect(aout());os.start(t);os.stop(t+d+.05)}
+const nt=(f,t,d,type='triangle',v=.1)=>sw(f,f,t,d,{type,v});
+const SFX={
+ meow:t=>{sw(700,1100,t,.15,{type:'triangle',v:.14});sw(1100,600,t+.15,.32,{type:'triangle',v:.14,vib:7})},
+ purr:t=>{for(let i=0;i<10;i++)nz(t+i*.1,.09,{type:'lowpass',f:220,v:.4})},
+ blub:t=>[0,.18,.32,.5].forEach((d,i)=>sw(300+i*80,900+i*120,t+d,.09,{v:.16})),
+ splash:t=>{nz(t,.7,{type:'bandpass',f:2500,f2:400,q:.6,v:.5});nz(t+.05,.4,{type:'highpass',f:4000,v:.15})},
+ squeak:t=>sw(1800,2600,t,.08,{type:'square',v:.05}),
+ whoosh:t=>nz(t,.6,{type:'bandpass',f:300,f2:3000,q:2,v:.45,a:.25}),
+ rip:t=>{for(let i=0;i<12;i++)nz(t+i*.025,.03,{type:'highpass',f:2000,v:.35})},
+ jingle:t=>[659,784,659,523,587,659,784,659].forEach((f,i)=>nt(f,t+i*.17,.15,'triangle',.06)),
+ calliope:t=>[523,659,784,659,698,880,784,659].forEach((f,i)=>nt(f,t+i*.2,.18,'square',.03)),
+ screech:t=>{sw(2400,1700,t,.7,{type:'sawtooth',v:.05,vib:30});nz(t,.7,{type:'bandpass',f:3000,q:4,v:.18})},
+ crash:t=>{nz(t,1.1,{type:'lowpass',f:3000,f2:200,v:.6,a:.005});[1200,1700,2300].forEach((f,i)=>sw(f,f*.9,t+i*.05,.4,{type:'square',v:.04}));sw(90,40,t,.4,{v:.45})},
+ splat:t=>{nz(t,.25,{type:'lowpass',f:900,f2:200,v:.55});sw(200,80,t,.15,{v:.22})},
+ boom:t=>{sw(120,30,t,1.2,{v:.6});nz(t,1.5,{type:'lowpass',f:1200,f2:100,v:.6,a:.005})},
+ pow:t=>{nz(t,.18,{type:'lowpass',f:2500,v:.6,a:.002});sw(220,60,t,.2,{v:.5})},
+ bonk:t=>{sw(500,180,t,.18,{type:'square',v:.12});sw(800,700,t+.02,.3,{type:'triangle',v:.06})},
+ whimper:t=>sw(900,1300,t,.35,{type:'triangle',v:.09,vib:9}),
+ woof:t=>[0,.28].forEach(d=>{sw(420,180,t+d,.16,{type:'sawtooth',v:.16});nz(t+d,.12,{type:'bandpass',f:600,v:.22})}),
+ shake:t=>{for(let i=0;i<14;i++)nz(t+i*.04,.035,{type:'bandpass',f:1500,v:.22})},
+ slurp:t=>{nz(t,.7,{type:'bandpass',f:400,f2:2500,q:5,v:.4});sw(200,900,t,.7,{type:'sawtooth',v:.05})},
+ burp:t=>sw(110,80,t,.5,{type:'sawtooth',v:.22,vib:25}),
+ smash:t=>{nz(t,.5,{type:'highpass',f:3000,v:.5,a:.002});for(let i=0;i<10;i++)sw(2000+Math.random()*3000,1800+Math.random()*2000,t+Math.random()*.4,.12,{v:.06})},
+ scrape:t=>nz(t,.3,{type:'bandpass',f:1800,q:8,v:.14}),
+ squawk:t=>{sw(900,1500,t,.12,{type:'sawtooth',v:.08});sw(1500,800,t+.12,.16,{type:'sawtooth',v:.08})},
+ tweet:t=>[0,.12,.24].forEach(d=>sw(2200,3200,t+d,.08,{v:.11})),
+ snip:t=>{nz(t,.04,{type:'highpass',f:5000,v:.35});nz(t+.12,.04,{type:'highpass',f:5000,v:.35})},
+ honk:t=>[0,.3].forEach(d=>{nt(350,t+d,.22,'sawtooth',.1);nt(440,t+d,.22,'sawtooth',.08)}),
+ beep:t=>nt(1800,t,.1,'square',.06),
+ crack:t=>{nz(t,.12,{type:'highpass',f:2500,v:.5,a:.002});sw(300,80,t,.15,{type:'square',v:.08})},
+ creak:t=>sw(140,190,t,.6,{type:'sawtooth',v:.05,vib:18}),
+ timber:t=>{SFX.creak(t);sw(80,30,t+.6,.8,{v:.6});nz(t+.6,.8,{type:'lowpass',f:600,f2:80,v:.55,a:.005})},
+ thump:t=>sw(90,40,t,.3,{v:.55}),
+ hoot:t=>{sw(420,380,t,.25,{v:.22});sw(420,360,t+.35,.4,{v:.22})},
+ pop:t=>{nz(t,.08,{type:'highpass',f:1500,v:.6,a:.001});sw(900,200,t,.08,{v:.22})},
+ cough:t=>[0,.3].forEach(d=>nz(t+d,.15,{type:'bandpass',f:700,q:1,v:.45})),
+ chime:t=>[1047,1319,1568,2093].forEach((f,i)=>nt(f,t+i*.08,.6,'sine',.09)),
+ cheer:t=>{nz(t,1.6,{type:'bandpass',f:1200,q:.5,v:.32,a:.15});[0,.3,.6].forEach(d=>sw(800,1400,t+d,.25,{type:'triangle',v:.05}))},
+ gloop:t=>[0,.15,.3].forEach((d,i)=>sw(600-i*120,150,t+d,.15,{v:.26})),
+ chomp:t=>[0,.25,.5].forEach(d=>{nz(t+d,.08,{type:'lowpass',f:1200,v:.55});sw(160,90,t+d,.08,{v:.32})}),
+ brr:t=>sw(300,280,t,.6,{type:'square',v:.05,vib:40}),
+ drip:t=>sw(1600,500,t,.08,{v:.16}),
+ rustle:t=>nz(t,.5,{type:'highpass',f:3000,v:.22,a:.05}),
+ boing:t=>sw(200,600,t,.4,{type:'triangle',v:.16,vib:12}),
+ blastoff:t=>{nz(t,2.5,{type:'lowpass',f:200,f2:3000,v:.6,a:.4});sw(60,200,t,2.5,{type:'sawtooth',v:.15})},
+ sizzle:t=>nz(t,.8,{type:'highpass',f:5000,v:.28,a:.05}),
+ scream:t=>sw(900,1600,t,.5,{type:'triangle',v:.06,vib:8}),
+ stomp:t=>{sw(70,30,t,.35,{v:.75});nz(t,.2,{type:'lowpass',f:300,v:.45})},
+ click:t=>nz(t,.02,{type:'highpass',f:3000,v:.55}),
+ powerdown:t=>sw(600,60,t,1,{type:'sawtooth',v:.1}),
+ sniff:t=>[0,.12,.24].forEach(d=>nz(t+d,.07,{type:'highpass',f:2500,v:.28})),
+ blip:t=>sw(400+Math.random()*300,1000+Math.random()*400,t,.07,{v:.1}),
+ sad:t=>{[392,370,349].forEach((f,i)=>sw(f,f*.98,t+i*.42,.4,{type:'sawtooth',v:.08}));sw(330,300,t+1.26,1,{type:'sawtooth',v:.08,vib:6})},
+ tada:t=>[523,659,784,1047].forEach((f,i)=>nt(f,t+i*.11,.32,'triangle',.18)),
+ alert:t=>[523,659,784].forEach((f,i)=>nt(f,t+i*.12,.16,'square',.12))
+};
+const AMB={
+ water:{n:['bandpass',1400,.6,.14]}, wind:{n:['bandpass',500,.8,.16],lfo:[.3,300]}, rain:{n:['highpass',2500,.5,.09]},
+ sea:{n:['lowpass',500,.7,.22],gl:[.15,.6]}, engine:{o:['sawtooth',55,.05,1],n:['lowpass',300,.7,.1]}, rumble:{n:['lowpass',140,.7,.35]},
+ fire:{n:['bandpass',900,.7,.09]}, space:{o:['sine',110,.05],o2:['sine',165,.03]}, boil:{n:['lowpass',700,1,.1]},
+ under:{n:['lowpass',300,.7,.18]}, saw:{n:['bandpass',2600,3,.12],gl:[4,.8]}, whirr:{o:['sawtooth',80,.04,1],n:['bandpass',350,1.5,.15]}, crowd:{n:['bandpass',800,.6,.06]}
+};
+/* per scenario: amb, ev [[sound, per-second rate, from progress, regular?]], win, lose, soft */
+const AUD={
+ kitten:{amb:'water',ev:[['meow',.3]],win:['purr'],lose:['blub'],soft:['splash']},
+ granny:{amb:'wind',ev:[['squeak',.4]],win:['whoosh','cheer'],lose:['whoosh'],soft:['rip']},
+ truck:{amb:'engine',ev:[['jingle',.2,0,1]],win:['screech'],lose:['crash'],soft:['splat']},
+ meteor:{amb:'rumble',ev:[],win:['pow','whoosh'],lose:['boom'],soft:['bonk']},
+ puppy:{amb:'sea',ev:[['whimper',.3]],win:['woof'],lose:['blub'],soft:['shake']},
+ vacuum:{amb:'whirr',ev:[['squeak',.5]],win:['bonk'],lose:['slurp','burp'],soft:['pop']},
+ fish:{amb:null,ev:[['scrape',.4],['blip',.4]],win:['pop','chime'],lose:['smash'],soft:['smash']},
+ parrot:{amb:'wind',ev:[['squawk',.4]],win:['tweet'],lose:['whoosh'],soft:['snip']},
+ turtle:{amb:'engine',ev:[['honk',.25,.5]],win:['honk'],lose:['honk','whoosh'],soft:['beep']},
+ bunny:{amb:'rain',ev:[['squeak',.25]],win:['whoosh'],lose:['blub'],soft:['splash']},
+ penguin:{amb:'sea',ev:[['crack',.3,.2],['squeak',.2]],win:['tweet'],lose:['crack'],soft:['brr']},
+ squirrel:{amb:'saw',ev:[['creak',.25,.4]],win:['thump'],lose:['timber'],soft:['creak']},
+ owl:{amb:'fire',ev:[['hoot',.2],['crack',.4]],win:['whoosh','hoot'],lose:['pop'],soft:['cough']},
+ maze:{amb:'whirr',ev:[['rustle',.4]],win:['screech'],lose:['whoosh'],soft:['rustle']},
+ washer:{amb:'wind',ev:[['creak',.35]],win:['whoosh'],lose:['splash'],soft:['whoosh']},
+ astronaut:{amb:'space',ev:[['beep',1,.5,1]],win:['click','chime'],lose:['whoosh'],soft:['blub']},
+ chef:{amb:'boil',ev:[['blip',1.2]],win:['chime'],lose:['gloop'],soft:['splat']},
+ clam:{amb:'under',ev:[['blip',.8],['creak',.25]],win:['chime'],lose:['chomp','blub'],soft:['chomp']},
+ castle:{amb:'sea',ev:[],win:['thump'],lose:['splash'],soft:['splash']},
+ cake:{amb:null,ev:[['sniff',.5]],win:['woof'],lose:['chomp'],soft:['splat']},
+ snowman:{amb:null,ev:[['drip',.6]],win:['chime'],lose:['drip','sad'],soft:['drip']},
+ library:{amb:'water',ev:[['drip',1.5]],win:['pop'],lose:['splash'],soft:['drip']},
+ volcano:{amb:'boil',ev:[['blip',1.5]],win:['pop','cheer'],lose:['gloop','splat'],soft:['splat']},
+ dam:{amb:'water',ev:[['crack',.35]],win:['thump'],lose:['splash','cheer'],soft:['splash']},
+ rocket:{amb:'rumble',ev:[['beep',1,0,1]],win:['chime'],lose:['blastoff'],soft:['sizzle']},
+ ferris:{amb:'crowd',ev:[['calliope',.2,0,1],['scream',.3,.4]],win:['cheer'],lose:['crash'],soft:['boing']},
+ robot:{amb:'rumble',ev:[['stomp',.7,0,1]],win:['click','powerdown'],lose:['stomp','crash'],soft:['boing']}
+};
+const canPlay=()=>S.sound&&ctx&&ctx.state==='running';
+function play(name,t=0){if(!canPlay()||!SFX[name])return;try{SFX[name](t)}catch(e){}}
+function ambStart(key){
+  ambStop();if(!canPlay())return;const a=AUD[key];AU.next={};AU.key=key;if(!a||!a.amb)return;
+  try{const d=AMB[a.amb],g=ctx.createGain(),base=ctx.createGain(),nodes=[],oscs=[];g.gain.value=.0001;base.connect(g);g.connect(aout());
+    if(d.n){const s=ctx.createBufferSource(),f=ctx.createBiquadFilter();s.buffer=nbuf();s.loop=true;f.type=d.n[0];f.frequency.value=d.n[1];f.Q.value=d.n[2];const ng=ctx.createGain();ng.gain.value=d.n[3];s.connect(f);f.connect(ng);ng.connect(base);s.start();nodes.push(s);
+      if(d.lfo){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=d.lfo[0];lg.gain.value=d.lfo[1];l.connect(lg);lg.connect(f.frequency);l.start();nodes.push(l)}}
+    [d.o,d.o2].forEach(o=>{if(!o)return;const os=ctx.createOscillator(),og=ctx.createGain(),lp=ctx.createBiquadFilter();os.type=o[0];os.frequency.value=o[1];lp.type='lowpass';lp.frequency.value=600;og.gain.value=o[2];os.connect(lp);lp.connect(og);og.connect(base);os.start();nodes.push(os);if(o[3])oscs.push([os,o[1]])});
+    if(d.gl){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=d.gl[0];lg.gain.value=d.gl[1]*.5;base.gain.value=1-d.gl[1]*.5;l.connect(lg);lg.connect(base.gain);l.start();nodes.push(l)}
+    AU.amb={g,nodes,oscs};
+  }catch(e){AU.amb=null}
+}
+function ambStop(){const a=AU.amb;AU.amb=null;AU.key=null;if(!a||!ctx)return;try{a.g.gain.setTargetAtTime(.0001,anow(),.15);setTimeout(()=>a.nodes.forEach(n=>{try{n.stop()}catch(e){}}),600)}catch(e){}}
+function audioTick(p){
+  if(!canPlay())return;const a=AUD[AU.key];if(!a)return;
+  if(AU.amb){try{AU.amb.g.gain.setTargetAtTime(.35+p*.9,anow(),.4);AU.amb.oscs.forEach(([o,f])=>o.frequency.setTargetAtTime(f*(1+p*.9),anow(),.4))}catch(e){}}
+  const t=Date.now();
+  a.ev.forEach(([n,r,from=0,reg])=>{if(p<from)return;
+    if(reg){const gap=1000/(r*(n==='stomp'?(.7+p*1.3):1));if(!AU.next[n]||t>=AU.next[n]){AU.next[n]=t+gap;play(n)}}
+    else if(Math.random()<r*.25*(.4+p))play(n)});
+}
+function outcomeAudio(key,o,soft){const a=AUD[key]||{};let t=0;
+  if(o==='win'){play('tada');(a.win||[]).forEach(n=>{play(n,t+=.45)})}
+  else{(soft?a.soft:a.lose||[]).forEach(n=>{play(n,t);t+=.6});play(soft?'boing':'sad',t+.2)}
+}
+
 /* ---------- routine run ---------- */
 let pendingId=null,tickT=null,autoT=null;
 function openIntro(id){
@@ -535,7 +999,7 @@ function beginStep(){
   const R=S.run;R.out=null;R.paused=0;R.warned={};R.end=Date.now()+R.steps[R.idx].min*60000;
   save();
   $('#result').hidden=true;$('#doneBtn').hidden=false;$('#stamp').hidden=true;$('#pauseBtn').textContent='Pause';
-  sound('start');tick();
+  play('alert');tick();
 }
 function tick(){
   clearTimeout(tickT);const R=S.run;if(!R)return;
@@ -545,6 +1009,7 @@ function tick(){
     const sec=Math.ceil(left/1000);
     if(sec===60&&!R.warned[60]){R.warned[60]=1;sound('warn')}
     if(sec<=10&&!R.warned[sec]){R.warned[sec]=1;sound('tick')}
+    const st=R.steps[R.idx];if(AU.key!==st.scene)ambStart(st.scene);audioTick(1-left/(st.min*60000));
   }
   paint();tickT=setTimeout(tick,250);
 }
@@ -571,7 +1036,7 @@ function finishStep(o){
   if(o==='win'){pts=10+Math.min(10,Math.floor(left/30000));S.saves++}else{pts=soft?3:0;S.losses++}
   S.points+=pts;R.pts+=pts;R.out=o;R.paused=0;R.leftAtEnd=left;
   R.results.push({title:st.title,o,pts});
-  save();sound(o);paint();showResult();
+  save();ambStop();try{navigator.vibrate&&navigator.vibrate(o==='lose'?[400,200,400]:120)}catch(e){}outcomeAudio(st.scene,o,soft);paint();showResult();
 }
 function showResult(){
   const R=S.run,st=R.steps[R.idx],sc=SC(st.scene),soft=S.stakes==='gentle',win=R.out==='win',last=R.results[R.results.length-1]||{pts:0};
@@ -593,11 +1058,11 @@ function next(){
 $('#nextBtn').onclick=next;
 $('#doneBtn').onclick=()=>{if(S.run&&!S.run.out)finishStep('win')};
 $('#pauseBtn').onclick=()=>{const R=S.run;if(!R||R.out)return;
-  if(R.paused){R.end+=Date.now()-R.paused;R.paused=0;$('#pauseBtn').textContent='Pause'}else{R.paused=Date.now();$('#pauseBtn').textContent='Resume'}
+  ambStop();if(R.paused){R.end+=Date.now()-R.paused;R.paused=0;$('#pauseBtn').textContent='Pause'}else{R.paused=Date.now();$('#pauseBtn').textContent='Resume'}
   save();tick()};
-$('#quitBtn').onclick=()=>ask('End this routine now? Points already earned are kept.','End it',()=>{clearTimeout(tickT);clearInterval(autoT);S.run=null;save();unlock();renderHome();show('home')});
+$('#quitBtn').onclick=()=>ask('End this routine now? Points already earned are kept.','End it',()=>{clearTimeout(tickT);clearInterval(autoT);ambStop();S.run=null;save();unlock();renderHome();show('home')});
 function complete(){
-  clearTimeout(tickT);const R=S.run;
+  clearTimeout(tickT);ambStop();const R=S.run;
   const now=new Date(),t=dayStr(now),y=new Date(now);y.setDate(y.getDate()-1);
   if(S.lastDay!==t){S.streak=S.lastDay===dayStr(y)?S.streak+1:1;S.lastDay=t}
   const saved=R.results.filter(r=>r.o==='win').length,n=R.results.length,L=level();
@@ -621,7 +1086,7 @@ function renderSettings(){
 $('#setName').addEventListener('input',e=>{S.hero=e.target.value.trim()||'Hero';save()});
 $('#setSound').addEventListener('change',e=>{S.sound=e.target.checked;save()});
 document.querySelectorAll('input[name=stakes]').forEach(r=>r.addEventListener('change',()=>{S.stakes=r.value;save()}));
-$('#testSound').onclick=()=>{unlockAudio();const was=S.sound;S.sound=true;sound('win');setTimeout(()=>sound('warn'),900);S.sound=was};
+$('#testSound').onclick=()=>{unlockAudio();const was=S.sound;S.sound=true;setTimeout(()=>{play('meow');play('woof',.7);play('tada',1.4);S.sound=was},120)};
 $('#resetBtn').onclick=()=>ask('Reset all hero points, rescues and the streak? Routines are kept.','Reset',()=>{Object.assign(S,{points:0,saves:0,losses:0,streak:0,lastDay:''});save();renderHome();show('home')});
 $('#setBack').onclick=()=>{renderHome();show('home')};
 
