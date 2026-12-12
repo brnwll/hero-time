@@ -229,10 +229,13 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const dayStr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const defaults=()=>({hero:'Max',stakes:'real',sound:true,points:0,saves:0,losses:0,streak:0,lastDay:'',run:null,
-  routines:[{id:uid(),name:'School morning',steps:[['Wake up',5],['Get dressed',10],['Eat breakfast',15],['Brush teeth',5],['Comb hair',5],['Take medicine',3],['School stuff ready',5]].map(([t,m])=>({id:uid(),title:t,min:m,scene:'random'}))}]});
+  routines:[{id:uid(),name:'School morning',steps:[['Wake up',1],['Get dressed',1],['Eat breakfast',1],['Brush teeth',1],['Comb hair',1],['School stuff ready',1]].map(([t,m])=>({id:uid(),title:t,min:m,scene:'random'}))}]});
 let S;
 try{S=Object.assign(defaults(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=defaults()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* one-time update: replace the original untouched default routine with the new one */
+{const OLD='Wake up5|Get dressed10|Eat breakfast15|Brush teeth5|Comb hair5|Take medicine3|School stuff ready5';
+ S.routines.forEach(r=>{if(r.name==='School morning'&&r.steps.map(s=>s.title+s.min).join('|')===OLD){r.steps=r.steps.filter(s=>s.title!=='Take medicine').map(s=>({...s,min:1}))}});}
 
 /* ---------- hero ---------- */
 const RANKS=[[0,'Ordinary guy'],[50,'Hero in training'],[150,'Sidekick'],[350,'Hero'],[700,'Super hero'],[1200,'Legend']];
